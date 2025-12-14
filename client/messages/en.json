@@ -1,0 +1,338 @@
+{
+  "nav": {
+    "home": "Home",
+    "facilities": "Facilities",
+    "menu": "Menu",
+    "contact": "Contact",
+    "events": "Events",
+    "about": "About",
+    "admin": "Admin",
+    "bookNow": "Book Now"
+  },
+  "common": {
+    "readMore": "Read More",
+    "bookNow": "Book Now",
+    "learnMore": "Learn More",
+    "viewAll": "View All",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "success": "Success!",
+    "noResults": "No results found"
+  },
+  "home": {
+    "hero": {
+      "title": "Welcome to American Family Club",
+      "subtitle": "Est. 1876 - A Legacy of Excellence",
+      "description": "Experience luxury, heritage, and world-class amenities in the heart of Aleppo",
+      "cta": "Explore Facilities",
+      "secondaryCta": "View Menu"
+    },
+    "features": {
+      "title": "World-Class Amenities",
+      "subtitle": "Experience the finest facilities in Aleppo",
+      "padel": {
+        "title": "Padel Courts",
+        "description": "Professional-grade courts for enthusiasts and beginners alike"
+      },
+      "dining": {
+        "title": "Fine Dining",
+        "description": "Exquisite culinary experiences from around the world"
+      },
+      "events": {
+        "title": "Events & Gatherings",
+        "description": "Host your special occasions in an elegant setting"
+      },
+      "family": {
+        "title": "Family Friendly",
+        "description": "Activities and spaces designed for the whole family"
+      }
+    },
+    "heritage": {
+      "label": "Our Heritage",
+      "title": "A Legacy of Excellence Since 1876",
+      "description": "For nearly 150 years, American Family Club has been the premier destination for families in Aleppo. Our rich heritage combines traditional hospitality with modern amenities, creating an unparalleled experience for generations of members.",
+      "founded": {
+        "title": "Est. 1876",
+        "description": "Nearly 150 years of tradition"
+      },
+      "members": {
+        "title": "5,000+ Members",
+        "description": "A thriving community"
+      },
+      "awards": {
+        "title": "Award Winning",
+        "description": "Recognized excellence"
+      },
+      "legacy": {
+        "title": "Heritage Club",
+        "description": "Aleppo's finest since 1876"
+      }
+    },
+    "stats": {
+      "title": "The Numbers Speak for Themselves",
+      "subtitle": "A legacy of excellence measured in decades of service and thousands of happy families",
+      "years": {
+        "label": "Years of Excellence",
+        "description": "Since 1876"
+      },
+      "members": {
+        "label": "Active Members",
+        "description": "And growing"
+      },
+      "facilities": {
+        "label": "Premium Facilities",
+        "description": "World-class amenities"
+      },
+      "events": {
+        "label": "Annual Events",
+        "description": "Year-round activities"
+      }
+    },
+    "gallery": {
+      "label": "Explore Our Club",
+      "title": "Experience the Best of Aleppo",
+      "subtitle": "From state-of-the-art facilities to elegant dining spaces, discover what makes AFC special",
+      "pool": {
+        "title": "Swimming Pool",
+        "description": "Olympic-size pool with stunning views"
+      },
+      "restaurant": {
+        "title": "Fine Dining",
+        "description": "Exquisite culinary experiences"
+      },
+      "padel": {
+        "title": "Padel Courts",
+        "description": "Professional-grade sports facilities"
+      },
+      "lounge": {
+        "title": "Members Lounge",
+        "description": "Elegant relaxation spaces"
+      }
+    },
+    "testimonials": {
+      "label": "Testimonials",
+      "title": "What Our Members Say",
+      "subtitle": "Hear from the families who call American Family Club their home",
+      "testimonial1": {
+        "name": "Sarah Al-Hassan",
+        "role": "Member since 2015",
+        "content": "American Family Club has been our family's second home for years. The facilities are exceptional, and the staff treats everyone like family. Our children love the activities, and we've made lifelong friends here."
+      },
+      "testimonial2": {
+        "name": "Michael Thompson",
+        "role": "Member since 2018",
+        "content": "The heritage and tradition of AFC combined with modern amenities make it truly unique. Whether it's the padel courts, fine dining, or community events, every experience exceeds expectations."
+      },
+      "testimonial3": {
+        "name": "Layla Mansour",
+        "role": "Member since 2012",
+        "content": "Being part of AFC means being part of Aleppo's living history. The club maintains its legacy while continuously improving. It's a place where generations of families create beautiful memories together."
+      }
+    },
+    "cta": {
+      "badge": "Join Today",
+      "title": "Become Part of Our Heritage",
+      "description": "Join Aleppo's most prestigious family club and enjoy exclusive access to world-class facilities, events, and a vibrant community.",
+      "primaryButton": "Apply for Membership",
+      "secondaryButton": "Explore Facilities",
+      "benefits": {
+        "exclusiveAccess": "Exclusive member-only access",
+        "premiumFacilities": "World-class facilities",
+        "familyEvents": "Regular family events",
+        "memberDiscounts": "Special member discounts"
+      }
+    }
+  },
+  "facilities": {
+    "title": "Our Facilities",
+    "subtitle": "Discover our premium facilities designed for your comfort and enjoyment",
+    "filterAll": "All Facilities",
+    "viewDetails": "View Details",
+    "types": {
+      "padel": "Padel Courts",
+      "cafe": "Café",
+      "restaurant": "Restaurant",
+      "gym": "Fitness Center",
+      "pool": "Swimming Pool",
+      "other": "Other"
+    },
+    "details": {
+      "capacity": "Capacity",
+      "operatingHours": "Operating Hours",
+      "amenities": "Amenities",
+      "pricing": "Pricing",
+      "startingFrom": "Starting from",
+      "perHour": "per hour",
+      "perDay": "per day",
+      "membership": "membership",
+      "people": "people",
+      "daily": "Daily",
+      "openDaily": "Open Daily"
+    }
+  },
+  "menu": {
+    "title": "Our Menu",
+    "subtitle": "Explore our curated selection of premium dining options",
+    "downloadQR": "Download QR Code",
+    "viewFullMenu": "View Full Menu",
+    "categories": "Categories",
+    "dietary": {
+      "vegetarian": "Vegetarian",
+      "vegan": "Vegan",
+      "glutenFree": "Gluten Free",
+      "halal": "Halal"
+    },
+    "allergens": "Allergens",
+    "available": "Available",
+    "unavailable": "Currently Unavailable",
+    "featured": "Featured Item"
+  },
+  "events": {
+    "badge": "Events & Activities",
+    "title": "Club Events",
+    "subtitle": "Join us for exclusive member events, activities, and celebrations throughout the year",
+    "upcomingBadge": "What's Happening",
+    "upcomingTitle": "Upcoming Events",
+    "upcomingSubtitle": "Discover and register for our exciting upcoming events and activities"
+  },
+  "contact": {
+    "badge": "Get in Touch",
+    "title": "Contact Us",
+    "subtitle": "We'd love to hear from you. Send us a message and we'll respond as soon as possible.",
+    "form": {
+      "badge": "Send a Message",
+      "title": "Let's Talk",
+      "description": "Have a question or want to learn more about membership? We're here to help.",
+      "name": "Your Name",
+      "namePlaceholder": "John Doe",
+      "email": "Email Address",
+      "emailPlaceholder": "john@example.com",
+      "phone": "Phone Number",
+      "phonePlaceholder": "+963 XXX XXX XXX",
+      "subject": "Subject",
+      "subjectPlaceholder": "How can we help?",
+      "message": "Message",
+      "messagePlaceholder": "Tell us more about your inquiry...",
+      "submit": "Send Message",
+      "sent": "Message Sent!",
+      "success": "Thank you! We'll be in touch soon.",
+      "error": "Something went wrong. Please try again.",
+      "privacy": "Your information is safe with us and will never be shared."
+    },
+    "info": {
+      "title": "Contact Information",
+      "address": "Address",
+      "addressValue": "American Family Club, Aleppo, Syria",
+      "phone": "Phone",
+      "phoneValue": "+963 21 XXX XXXX",
+      "email": "Email",
+      "emailValue": "info@americanfamilyclub.sy",
+      "hours": "Operating Hours",
+      "hoursValue": "Daily: 8:00 AM - 10:00 PM"
+    },
+    "social": {
+      "title": "Connect With Us",
+      "subtitle": "Stay updated with our latest news and events",
+      "followUs": "Join",
+      "followers": "members"
+    },
+    "map": {
+      "badge": "Our Location",
+      "title": "Visit Us",
+      "subtitle": "Located in the heart of Aleppo, we're easy to find and even easier to love.",
+      "description": "We're conveniently located in Aleppo's premium district. Visit us today to experience world-class facilities.",
+      "getDirections": "Get Directions",
+      "note": "Google Maps integration can be enabled in production"
+    }
+  },
+  "footer": {
+    "tagline": "Heritage Since 1876",
+    "description": "Since 1876, American Family Club has been Aleppo's premier destination for families, offering world-class facilities and unforgettable experiences.",
+    "heritage": "Years of Legacy",
+    "quickLinks": "Quick Links",
+    "contactTitle": "Contact Us",
+    "address": "American Family Club, Aleppo, Syria",
+    "phone": "+963 21 XXX XXXX",
+    "email": "info@americanfamilyclub.sy",
+    "hours": "Daily: 8:00 AM - 10:00 PM",
+    "followUs": "Follow Us",
+    "socialText": "Join our community on social media for updates and events",
+    "newsletter": {
+      "badge": "Stay Updated",
+      "title": "Subscribe to Our Newsletter",
+      "subtitle": "Get the latest news, events, and exclusive member offers delivered to your inbox",
+      "placeholder": "Enter your email address",
+      "success": "Thank you for subscribing!",
+      "error": "Failed to subscribe. Please try again."
+    },
+    "copyright": "American Family Club. All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "builtWith": "Built with ❤️ for Aleppo's finest heritage club"
+  },
+  "admin": {
+    "login": {
+      "title": "Admin Login",
+      "subtitle": "American Family Club Dashboard",
+      "email": "Email Address",
+      "password": "Password",
+      "submit": "Login",
+      "error": "Invalid credentials"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "welcome": "Welcome back",
+      "stats": {
+        "facilities": "Total Facilities",
+        "menuItems": "Menu Items",
+        "submissions": "Contact Submissions",
+        "unread": "Unread"
+      }
+    },
+    "facilities": {
+      "title": "Facilities Management",
+      "add": "Add Facility",
+      "edit": "Edit Facility",
+      "delete": "Delete Facility",
+      "confirmDelete": "Are you sure you want to delete this facility?"
+    },
+    "menu": {
+      "title": "Menu Management",
+      "categories": "Categories",
+      "items": "Items",
+      "add": "Add Item",
+      "edit": "Edit Item"
+    },
+    "contact": {
+      "title": "Contact Submissions",
+      "markAsRead": "Mark as Read",
+      "reply": "Reply",
+      "from": "From",
+      "subject": "Subject",
+      "date": "Date",
+      "status": {
+        "read": "Read",
+        "unread": "Unread"
+      }
+    },
+    "logout": "Logout"
+  },
+  "errors": {
+    "404": {
+      "title": "Page Not Found",
+      "description": "The page you're looking for doesn't exist.",
+      "backHome": "Back to Home"
+    },
+    "500": {
+      "title": "Server Error",
+      "description": "Something went wrong on our end.",
+      "retry": "Try Again"
+    }
+  }
+}
