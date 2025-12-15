@@ -25,7 +25,10 @@ const mockFacilities: Facility[] = [
     isActive: true,
     pricing: { type: 'hourly', amount: 50, currency: 'USD' },
     capacity: 4,
-    operatingHours: {}
+    operatingHours: {},
+    amenities: { en: 'Premium surfaces, Professional lighting, Equipment rental', ar: 'أسطح متميزة، إضاءة احترافية، تأجير معدات' },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   },
   {
     _id: '2',
@@ -39,7 +42,10 @@ const mockFacilities: Facility[] = [
     thumbnail: '/images/image-2.webp',
     isActive: true,
     capacity: 100,
-    operatingHours: {}
+    operatingHours: {},
+    amenities: { en: 'Air conditioning, Outdoor seating, Private dining rooms', ar: 'تكييف هواء، جلوس خارجي، غرف طعام خاصة' },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   },
   {
     _id: '3',
@@ -53,7 +59,10 @@ const mockFacilities: Facility[] = [
     thumbnail: '/images/image-1.webp',
     isActive: true,
     capacity: 50,
-    operatingHours: {}
+    operatingHours: {},
+    amenities: { en: 'Changing rooms, Showers, Lifeguard on duty, Pool equipment', ar: 'غرف تغيير ملابس، دش، منقذ، معدات حمام السباحة' },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   },
   {
     _id: '4',
@@ -67,7 +76,10 @@ const mockFacilities: Facility[] = [
     thumbnail: '/images/image-4.webp',
     isActive: true,
     capacity: 40,
-    operatingHours: {}
+    operatingHours: {},
+    amenities: { en: 'Free WiFi, Comfortable seating, Outdoor terrace', ar: 'واي فاي مجاني، مقاعد مريحة، تراس خارجي' },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   },
   {
     _id: '5',
@@ -82,7 +94,10 @@ const mockFacilities: Facility[] = [
     isActive: true,
     pricing: { type: 'membership', amount: 100, currency: 'USD' },
     capacity: 30,
-    operatingHours: {}
+    operatingHours: {},
+    amenities: { en: 'Modern equipment, Personal trainers, Locker rooms, Showers', ar: 'معدات حديثة، مدربون شخصيون، خزائن، دش' },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   },
 ];
 
@@ -97,10 +112,10 @@ export function FacilitiesGrid() {
   );
 
   // Use mock data if API fails (for development)
-  const displayFacilities = error ? mockFacilities : facilities;
+  const displayFacilities = error ? mockFacilities : (facilities || []);
   const filteredFacilities = selectedType === 'all'
     ? displayFacilities
-    : displayFacilities?.filter((f: Facility) => f.type === selectedType);
+    : displayFacilities.filter((f: Facility) => f.type === selectedType);
 
   const types = [
     { key: 'all', icon: Grid3x3 },

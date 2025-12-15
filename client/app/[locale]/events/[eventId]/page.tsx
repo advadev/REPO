@@ -115,9 +115,9 @@ export const metadata: Metadata = {
 export default async function EventDetailPage({
   params,
 }: {
-  params: { locale: string; eventId: string };
+  params: Promise<{ locale: string; eventId: string }>;
 }) {
-  const { locale, eventId } = params;
+  const { locale, eventId } = await params;
   const t = await getTranslations('events');
 
   // In production, fetch event from API

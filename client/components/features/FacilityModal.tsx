@@ -96,18 +96,11 @@ export function FacilityModal({
               {t('amenities')}
             </h3>
             <div className="flex flex-wrap gap-2">
-              {typeof facility.amenities[locale as 'en' | 'ar'] === 'string'
-                ? facility.amenities[locale as 'en' | 'ar'].split(',').map((amenity: string, i: number) => (
-                    <Badge key={i} variant="outline">
-                      {amenity.trim()}
-                    </Badge>
-                  ))
-                : Array.isArray(facility.amenities[locale as 'en' | 'ar']) &&
-                  facility.amenities[locale as 'en' | 'ar'].map((amenity: string, i: number) => (
-                    <Badge key={i} variant="outline">
-                      {amenity}
-                    </Badge>
-                  ))}
+              {facility.amenities[locale as 'en' | 'ar'].split(',').map((amenity: string, i: number) => (
+                <Badge key={i} variant="outline">
+                  {amenity.trim()}
+                </Badge>
+              ))}
             </div>
           </div>
         )}

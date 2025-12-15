@@ -1,3 +1,5 @@
+import { Facility, MenuCategory, MenuItem, ContactSubmission } from '@/types';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -130,14 +132,14 @@ export const api = new ApiClient(API_BASE_URL);
 
 // Export specific API methods for convenience
 export const facilitiesApi = {
-  getAll: (type?: string) => {
+  getAll: (type?: string): Promise<Facility[]> => {
     const params = type ? { type } : undefined;
-    return api.get('/facilities', params);
+    return api.get<Facility[]>('/facilities', params);
   },
-  getById: (id: string) => api.get(`/facilities/${id}`),
-  create: (data: any) => api.post('/facilities', data),
-  update: (id: string, data: any) => api.put(`/facilities/${id}`, data),
-  delete: (id: string) => api.delete(`/facilities/${id}`),
+  getById: (id: string): Promise<Facility> => api.get<Facility>(`/facilities/${id}`),
+  create: (data: any): Promise<Facility> => api.post<Facility>('/facilities', data),
+  update: (id: string, data: any): Promise<Facility> => api.put<Facility>(`/facilities/${id}`, data),
+  delete: (id: string): Promise<{ success: boolean }> => api.delete<{ success: boolean }>(`/facilities/${id}`),
 };
 
 export const menuApi = {

@@ -1,13 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { MenuItem } from '@/types';
+import { MenuItem, BilingualText } from '@/types';
 import { MenuItemCard } from './MenuItemCard';
 import { motion } from 'framer-motion';
 import { Utensils, Coffee, Dessert, Salad } from 'lucide-react';
 
+// Extended type for mock data (includes category for easier development)
+interface MockMenuItem extends Omit<MenuItem, 'dietary' | 'available' | 'featured'> {
+  category: BilingualText;
+  dietaryInfo?: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
+  isAvailable: boolean;
+  isFeatured?: boolean;
+}
+
 // Mock menu items for development
-const mockMenuItems: MenuItem[] = [
+const mockMenuItems: MockMenuItem[] = [
   {
     _id: '1',
     venueId: '1', // Heritage Restaurant
@@ -18,11 +26,14 @@ const mockMenuItems: MenuItem[] = [
       ar: 'ريش لحم طرية متبلة بالبهارات السورية التقليدية، تقدم مع خضار مشوية',
     },
     price: 28,
+    currency: 'USD',
     image: '/images/image-2.webp',
     category: { en: 'Main Courses', ar: 'الأطباق الرئيسية' },
-    dietary: ['gluten-free'],
-    available: true,
-    featured: true,
+    dietaryInfo: ['gluten-free'],
+    isAvailable: true,
+    isFeatured: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '2',
@@ -34,11 +45,14 @@ const mockMenuItems: MenuItem[] = [
       ar: 'تشكيلة من المقبلات التقليدية تشمل الحمص، بابا غنوج، تبولة، ومحمرة',
     },
     price: 15,
+    currency: 'USD',
     image: '/images/image-1.webp',
     category: { en: 'Appetizers', ar: 'المقبلات' },
-    dietary: ['vegetarian', 'vegan'],
-    available: true,
-    featured: false,
+    dietaryInfo: ['vegetarian', 'vegan'],
+    isAvailable: true,
+    isFeatured: false,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '3',
@@ -50,11 +64,14 @@ const mockMenuItems: MenuItem[] = [
       ar: 'حبوب قهوة فاخرة من إثيوبيا، محضرة بخبرة مع الحليب المبخر',
     },
     price: 5,
+    currency: 'USD',
     image: '/images/image-3.webp',
     category: { en: 'Hot Beverages', ar: 'المشروبات الساخنة' },
-    dietary: ['vegetarian'],
-    available: true,
-    featured: true,
+    dietaryInfo: ['vegetarian'],
+    isAvailable: true,
+    isFeatured: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '4',
@@ -66,11 +83,14 @@ const mockMenuItems: MenuItem[] = [
       ar: 'كرواسون بالزبدة محشو بكريمة الفستق الفاخرة',
     },
     price: 6,
+    currency: 'USD',
     image: '/images/image-4.webp',
     category: { en: 'Pastries', ar: 'المعجنات' },
-    dietary: ['vegetarian'],
-    available: true,
-    featured: false,
+    dietaryInfo: ['vegetarian'],
+    isAvailable: true,
+    isFeatured: false,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '5',
@@ -82,11 +102,14 @@ const mockMenuItems: MenuItem[] = [
       ar: 'بيتزا إيطالية كلاسيكية مع طماطم سان مارزانو، موتزاريلا طازجة، وريحان',
     },
     price: 12,
+    currency: 'USD',
     image: '/images/image-1.webp',
     category: { en: 'Pizza', ar: 'بيتزا' },
-    dietary: ['vegetarian'],
-    available: true,
-    featured: true,
+    dietaryInfo: ['vegetarian'],
+    isAvailable: true,
+    isFeatured: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '6',
@@ -98,11 +121,14 @@ const mockMenuItems: MenuItem[] = [
       ar: 'لحم بقري فاخر مع شيدر، خس، طماطم، وصلصتنا المميزة',
     },
     price: 14,
+    currency: 'USD',
     image: '/images/image-2.webp',
     category: { en: 'Burgers', ar: 'برجر' },
-    dietary: [],
-    available: true,
-    featured: true,
+    dietaryInfo: [],
+    isAvailable: true,
+    isFeatured: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '7',
@@ -114,11 +140,14 @@ const mockMenuItems: MenuItem[] = [
       ar: 'بقلاوة سورية تقليدية مع الفستق، الجوز، وشراب العسل',
     },
     price: 8,
+    currency: 'USD',
     image: '/images/image-3.webp',
     category: { en: 'Sweets', ar: 'حلويات' },
-    dietary: ['vegetarian'],
-    available: true,
-    featured: true,
+    dietaryInfo: ['vegetarian'],
+    isAvailable: true,
+    isFeatured: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '8',
@@ -130,11 +159,14 @@ const mockMenuItems: MenuItem[] = [
       ar: 'مزيج من السبانخ، الكرنب، الموز، الأناناس، وماء جوز الهند',
     },
     price: 7,
+    currency: 'USD',
     image: '/images/image-4.webp',
     category: { en: 'Smoothies', ar: 'سموذي' },
-    dietary: ['vegan', 'gluten-free'],
-    available: true,
-    featured: false,
+    dietaryInfo: ['vegan', 'gluten-free'],
+    isAvailable: true,
+    isFeatured: false,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
 ];
 
