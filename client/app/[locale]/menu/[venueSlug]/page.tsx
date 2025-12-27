@@ -5,8 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { VenueMenu } from '@/components/features/VenueMenu';
+import { venueService } from '@/lib/services';
 
-// Mock venues data - In production, fetch from API
+// Mock venues data - fallback for development
 const mockVenues = [
   {
     _id: '1',
@@ -131,8 +132,14 @@ export default async function VenueMenuPage({
   const { locale, venueSlug } = await params;
   const t = await getTranslations('menu');
 
-  // In production, fetch venue from API
-  const venue = mockVenues.find((v) => v.slug === venueSlug);
+  // Fetch venue from API
+  let venue;
+  try {
+    venue = await venueService.getById(venueSlug);
+  } catch (error) {
+    // Fallback to mock data in development
+    venue = mockVenues.find((v) => v.slug === venueSlug);
+  }
 
   if (!venue) {
     notFound();

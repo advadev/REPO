@@ -21,14 +21,15 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
+import { useSubscribe } from '@/hooks';
 
 export function Footer() {
   const t = useTranslations('footer');
   const tNav = useTranslations('nav');
   const locale = useLocale();
   const currentYear = new Date().getFullYear();
+  const subscribe = useSubscribe();
   const [email, setEmail] = useState('');
-  const [isSubscribing, setIsSubscribing] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
 
   const navLinks = [
@@ -75,11 +76,9 @@ export function Footer() {
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubscribing(true);
 
     try {
-      // Mock API call - replace with real API
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await subscribe.mutateAsync({ email });
 
       setIsSubscribed(true);
       toast.success(t('newsletter.success'));
@@ -87,10 +86,8 @@ export function Footer() {
 
       // Reset after 3 seconds
       setTimeout(() => setIsSubscribed(false), 3000);
-    } catch (error) {
-      toast.error(t('newsletter.error'));
-    } finally {
-      setIsSubscribing(false);
+    } catch (error: any) {
+      toast.error(error.message || t('newsletter.error'));
     }
   };
 
@@ -141,7 +138,7 @@ export function Footer() {
                     <Button
                       type="submit"
                       size="lg"
-                      isLoading={isSubscribing}
+                      isLoading={subscribe.isPending}
                       className="bg-gradient-to-r from-sage-500 to-sage-600 hover:from-sage-600 hover:to-sage-700 text-white px-8 rounded-full shadow-xl transition-all"
                     >
                       {isSubscribed ? (

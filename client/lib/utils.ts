@@ -13,10 +13,15 @@ export function cn(...inputs: ClassValue[]) {
  * Format currency based on locale
  */
 export function formatCurrency(
-  amount: number,
+  amount: number | undefined,
   currency: 'SYP' | 'USD' = 'SYP',
   locale: string = 'en'
 ): string {
+  // Handle undefined or null amounts
+  if (amount === undefined || amount === null || isNaN(amount)) {
+    return locale === 'ar' ? 'السعر غير محدد' : 'Price not set';
+  }
+
   const currencySymbols = {
     SYP: 'ل.س',
     USD: '$',

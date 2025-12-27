@@ -4,9 +4,8 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import Image from 'next/image';
-import { Calendar, Users, Clock, DollarSign } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { Facility } from '@/types';
-import { formatCurrency } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 
 interface FacilityModalProps {
@@ -40,24 +39,11 @@ export function FacilityModal({
 
       <ModalContent>
         {/* Header */}
-        <div className="flex items-start justify-between mb-6">
-          <div>
-            <Badge className="mb-2 capitalize">{facility.type}</Badge>
-            <h2 className="text-4xl font-display font-bold text-navy-900">
-              {facility.name[locale as 'en' | 'ar']}
-            </h2>
-          </div>
-          {facility.pricing && (
-            <div className="text-right">
-              <p className="text-sm text-gray-500">{t('startingFrom')}</p>
-              <p className="text-3xl font-bold text-gold-500">
-                {formatCurrency(facility.pricing.amount, facility.pricing.currency, locale)}
-              </p>
-              <p className="text-sm text-gray-500">
-                {t(`per${facility.pricing.type.charAt(0).toUpperCase() + facility.pricing.type.slice(1)}`)}
-              </p>
-            </div>
-          )}
+        <div className="mb-6">
+          <Badge className="mb-2 capitalize">{facility.type}</Badge>
+          <h2 className="text-4xl font-display font-bold text-navy-900">
+            {facility.name[locale as 'en' | 'ar']}
+          </h2>
         </div>
 
         {/* Description */}
@@ -67,17 +53,6 @@ export function FacilityModal({
 
         {/* Details Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          {facility.capacity && (
-            <div className="flex items-center gap-3">
-              <Users className="w-6 h-6 text-gold-500" />
-              <div>
-                <p className="text-sm text-gray-500">{t('capacity')}</p>
-                <p className="font-semibold">
-                  {facility.capacity} {t('people')}
-                </p>
-              </div>
-            </div>
-          )}
           {facility.operatingHours && (
             <div className="flex items-center gap-3">
               <Clock className="w-6 h-6 text-gold-500" />

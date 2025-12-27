@@ -7,6 +7,7 @@ import { Grid3x3, Calendar, Clock, CheckCircle2, Sparkles } from 'lucide-react';
 import { Event } from '@/types';
 import { motion } from 'framer-motion';
 import { EventsGridSkeleton } from '@/components/ui/skeletons';
+import { useEvents } from '@/hooks';
 
 // Mock events data for development
 const mockEvents: Event[] = [
@@ -166,45 +167,39 @@ export function EventsDisplay() {
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const locale = useLocale();
 
-  // In production, fetch from API
-  // const { data: events, isLoading, error } = useEvents();
+  // Fetch events from backend API (upcoming events only by default)
+  const { data: events = [], isLoading, error } = useEvents(undefined, true);
 
-  // For now, use mock data
-  const events = mockEvents;
-  const isLoading = false;
-  const error = null;
-
-  // Filter events by status
+  // Filter events
   const filteredEvents = selectedStatus === 'all'
-    ? events.filter(e => e.status === 'upcoming')
-    : selectedStatus === 'past'
-    ? events.filter(e => e.status === 'past')
+    ? events
     : selectedStatus === 'featured'
-    ? events.filter(e => e.registeredCount >= (e.capacity * 0.8))
-    : events.filter(e => e.status === selectedStatus);
+    ? events.filter(e => e.capacity && e.capacity >= 100) // Featured: large capacity events
+    : events;
 
   const filters = [
-    { key: 'all', icon: Grid3x3, label: { en: 'Upcoming', ar: 'القادمة' } },
+    { key: 'all', icon: Grid3x3, label: { en: 'All Events', ar: 'جميع الفعاليات' } },
     { key: 'featured', icon: Sparkles, label: { en: 'Featured', ar: 'مميزة' } },
-    { key: 'past', icon: Clock, label: { en: 'Past Events', ar: 'الفعاليات السابقة' } },
   ];
 
   if (isLoading) {
     return <EventsGridSkeleton count={6} />;
   }
 
+  if (error) {
+    return (
+      <div className="mb-8 p-6 bg-red-50 border border-red-200 rounded-2xl text-center">
+        <p className="text-red-700 font-medium">
+          {locale === 'ar'
+            ? '❌ فشل تحميل الفعاليات. يرجى المحاولة مرة أخرى.'
+            : '❌ Failed to load events. Please try again.'}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <>
-      {/* Development Notice */}
-      {error && (
-        <div className="mb-8 p-4 bg-sage-100 border border-sage-300 rounded-2xl text-center">
-          <p className="text-forest-700 font-medium">
-            {locale === 'ar'
-              ? '📝 وضع التطوير: يتم عرض بيانات تجريبية'
-              : '📝 Development Mode: Showing demo data'}
-          </p>
-        </div>
-      )}
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap gap-3 justify-center mb-16">

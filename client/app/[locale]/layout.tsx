@@ -4,8 +4,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { QueryProvider } from '@/components/providers/QueryProvider';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { AuthProvider } from '@/lib/contexts/AuthContext';
+import { ConditionalLayout } from '@/components/layout/ConditionalLayout';
 import { Toaster } from 'sonner';
 import '../globals.css';
 
@@ -102,10 +102,10 @@ export default async function RootLayout({
       >
         <NextIntlClientProvider messages={messages}>
           <QueryProvider>
-            <Header />
-            <main className="min-h-screen">{children}</main>
-            <Footer />
-            <Toaster position="top-right" richColors />
+            <AuthProvider>
+              <ConditionalLayout>{children}</ConditionalLayout>
+              <Toaster position="top-right" richColors />
+            </AuthProvider>
           </QueryProvider>
         </NextIntlClientProvider>
       </body>

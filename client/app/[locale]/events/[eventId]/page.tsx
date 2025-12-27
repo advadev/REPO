@@ -6,8 +6,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { format } from 'date-fns';
+import { eventService } from '@/lib/services';
 
-// Mock events data - In production, fetch from API
+// Mock events data - fallback for development
 const mockEvents = [
   {
     _id: '1',
@@ -120,8 +121,14 @@ export default async function EventDetailPage({
   const { locale, eventId } = await params;
   const t = await getTranslations('events');
 
-  // In production, fetch event from API
-  const event = mockEvents.find((e) => e._id === eventId);
+  // Fetch event from API
+  let event;
+  try {
+    event = await eventService.getById(eventId);
+  } catch (error) {
+    // Fallback to mock data in development
+    event = mockEvents.find((e) => e._id === eventId);
+  }
 
   if (!event) {
     notFound();

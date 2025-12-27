@@ -1,18 +1,18 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { facilitiesApi } from '@/lib/api';
-import { Facility } from '@/types';
+import { facilityService } from '@/lib/services';
+import type { Facility, FacilityFormData, FacilityType } from '@/types';
 
-export function useFacilities(type?: string) {
+export function useFacilities(type?: FacilityType, search?: string) {
   return useQuery({
-    queryKey: ['facilities', type],
-    queryFn: () => facilitiesApi.getAll(type),
+    queryKey: ['facilities', type, search],
+    queryFn: () => facilityService.getAll({ type, search }),
   });
 }
 
 export function useFacility(id: string) {
   return useQuery({
     queryKey: ['facility', id],
-    queryFn: () => facilitiesApi.getById(id),
+    queryFn: () => facilityService.getById(id),
     enabled: !!id,
   });
 }
@@ -21,7 +21,7 @@ export function useCreateFacility() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: Partial<Facility>) => facilitiesApi.create(data),
+    mutationFn: (data: FacilityFormData) => facilityService.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['facilities'] });
     },
@@ -32,8 +32,8 @@ export function useUpdateFacility() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Facility> }) =>
-      facilitiesApi.update(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Partial<FacilityFormData> }) =>
+      facilityService.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['facilities'] });
     },
@@ -44,7 +44,7 @@ export function useDeleteFacility() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => facilitiesApi.delete(id),
+    mutationFn: (id: string) => facilityService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['facilities'] });
     },

@@ -7,6 +7,7 @@ import { Grid3x3, Coffee, UtensilsCrossed, Pizza, Sandwich, Cookie, Sparkles } f
 import { Venue, MenuItem } from '@/types';
 import { motion } from 'framer-motion';
 import { VenueCardSkeleton } from '@/components/ui/skeletons';
+import { useVenues } from '@/hooks';
 
 // Mock venues data for development
 const mockVenues: Venue[] = [
@@ -218,13 +219,8 @@ export function MenuDisplay() {
   const [selectedType, setSelectedType] = useState<string>('all');
   const locale = useLocale();
 
-  // In production, this would fetch from API
-  // const { data: venues, isLoading, error } = useVenues(selectedType === 'all' ? undefined : selectedType);
-
-  // For now, use mock data
-  const venues = mockVenues;
-  const isLoading = false;
-  const error = null;
+  // Fetch venues from backend API
+  const { data: venues = [], isLoading, error } = useVenues();
 
   // Filter venues by type
   const filteredVenues = selectedType === 'all'
@@ -262,18 +258,20 @@ export function MenuDisplay() {
     );
   }
 
+  if (error) {
+    return (
+      <div className="mb-8 p-6 bg-red-50 border border-red-200 rounded-2xl text-center">
+        <p className="text-red-700 font-medium">
+          {locale === 'ar'
+            ? '❌ فشل تحميل المطاعم. يرجى المحاولة مرة أخرى.'
+            : '❌ Failed to load venues. Please try again.'}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <>
-      {/* Development Notice */}
-      {error && (
-        <div className="mb-8 p-4 bg-sage-100 border border-sage-300 rounded-2xl text-center">
-          <p className="text-forest-700 font-medium">
-            {locale === 'ar'
-              ? '📝 وضع التطوير: يتم عرض بيانات تجريبية (لا يوجد اتصال بالخادم)'
-              : '📝 Development Mode: Showing demo data (No server connection)'}
-          </p>
-        </div>
-      )}
 
       {/* Header with Badge */}
       <div className="text-center mb-12">

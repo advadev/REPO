@@ -1,0 +1,80 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const rateLimit = require('express-rate-limit');
+const errorHandler = require('./middleware/errorHandler');
+const notFound = require('./middleware/notFound');
+
+// Import Routes
+const authRoutes = require('./routes/authRoutes');
+const facilityRoutes = require('./routes/facilityRoutes');
+const eventRoutes = require('./routes/eventRoutes');
+const venueRoutes = require('./routes/venueRoutes');
+const menuCategoryRoutes = require('./routes/menuCategoryRoutes');
+const menuItemRoutes = require('./routes/menuItemRoutes');
+const inquiryRoutes = require('./routes/inquiryRoutes');
+const subscriptionRoutes = require('./routes/subscriptionRoutes');
+const userRoutes = require('./routes/userRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
+
+// Initialize Express app
+const app = express();
+
+// Security Middleware
+app.use(helmet());
+
+// CORS Configuration
+const corsOptions = {
+  origin: process.env.CLIENT_URL || 'http://localhost:3000',
+  credentials: true,
+  optionsSuccessStatus: 200
+};
+app.use(cors(corsOptions));
+
+// Body Parser Middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Cookie Parser Middleware
+app.use(cookieParser());
+
+// Rate Limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  message: 'Too many requests from this IP, please try again later',
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use('/api/', limiter);
+
+// Health Check Route
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'American Family Club API is running',
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development'
+  });
+});
+
+// API Routes
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/upload', uploadRoutes);
+app.use('/api/v1/facilities', facilityRoutes);
+app.use('/api/v1/events', eventRoutes);
+app.use('/api/v1/venues', venueRoutes);
+app.use('/api/v1/menu-categories', menuCategoryRoutes);
+app.use('/api/v1/menu-items', menuItemRoutes);
+app.use('/api/v1/inquiries', inquiryRoutes);
+app.use('/api/v1/subscriptions', subscriptionRoutes);
+
+// 404 Handler - Must be after all other routes
+app.use(notFound);
+
+// Error Handler - Must be last
+app.use(errorHandler);
+
+module.exports = app;

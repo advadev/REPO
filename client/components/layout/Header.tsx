@@ -4,19 +4,43 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
-import { usePathname } from 'next/navigation';
-import { Menu, X, Phone, Home, MapPin, Menu as MenuIcon, MessageSquare, Facebook, Instagram, Twitter } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Menu, X, Phone, Home, MapPin, Menu as MenuIcon, MessageSquare, Facebook, Instagram, Twitter, User, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/lib/contexts/AuthContext';
+import { toast } from 'sonner';
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileDevice, setIsMobileDevice] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
   const t = useTranslations('nav');
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast.success(locale === 'ar' ? 'تم تسجيل الخروج بنجاح' : 'Logged out successfully');
+      router.push(`/${locale}`);
+      setShowUserMenu(false);
+    } catch (error) {
+      toast.error(locale === 'ar' ? 'فشل تسجيل الخروج' : 'Logout failed');
+    }
+  };
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobileDevice(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+    };
+    checkMobile();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -113,18 +137,115 @@ export function Header() {
             })}
           </nav>
 
-          {/* CTA Button + Language - Right */}
+          {/* CTA Button + User Menu + Language - Right */}
           <div className="hidden md:flex items-center gap-4">
-            <a href="tel:+963XXXXXXXXX" className="group">
-              <Button
-                size="sm"
-                variant="secondary"
-                className="flex items-center gap-2 shadow-lg hover:shadow-xl transition-all group-hover:scale-105"
-              >
-                <Phone className="w-4 h-4" />
-                {t('bookNow')}
-              </Button>
-            </a>
+            {!user ? (
+              <>
+                <a
+                  href="https://www.instagram.com/americanfamilyclub/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    className="flex items-center gap-2 shadow-lg hover:shadow-xl transition-all hover:scale-105"
+                  >
+                    <Instagram className="w-4 h-4" />
+                    {locale === 'ar' ? 'احجز الآن' : 'Book Now'}
+                  </Button>
+                </a>
+              </>
+            ) : (
+              <div className="relative">
+                <button
+                  onClick={() => setShowUserMenu(!showUserMenu)}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-2 rounded-full transition-all",
+                    isScrolled ? "bg-white/10 hover:bg-white/20" : "bg-white/10 hover:bg-white/20"
+                  )}
+                >
+                  <div className="w-8 h-8 rounded-full bg-sage-500 flex items-center justify-center">
+                    <span className="text-white text-sm font-semibold">
+                      {user.firstName?.charAt(0) || 'U'}
+                    </span>
+                  </div>
+                  <span className="text-cream-50 font-medium">
+                    {user.firstName}
+                  </span>
+                  {user.role === 'admin' && (
+                    <ShieldCheck className="w-4 h-4 text-sage-300" />
+                  )}
+                </button>
+
+                {/* User Dropdown Menu */}
+                <AnimatePresence>
+                  {showUserMenu && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 10 }}
+                      className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-forest-100 overflow-hidden z-50"
+                    >
+                      <div className="p-4 border-b border-forest-100">
+                        <p className="font-semibold text-forest-900">
+                          {user.firstName} {user.lastName}
+                        </p>
+                        <p className="text-sm text-forest-600">{user.email}</p>
+                        <p className="text-xs text-sage-600 mt-1 capitalize">
+                          {user.role}
+                        </p>
+                      </div>
+                      <div className="py-2">
+                        <Link
+                          href={`/${locale}/dashboard`}
+                          onClick={() => setShowUserMenu(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-forest-50 transition-colors"
+                        >
+                          <LayoutDashboard className="w-4 h-4 text-forest-600" />
+                          <span className="text-forest-900 font-medium">
+                            {locale === 'ar' ? 'لوحة التحكم' : 'Dashboard'}
+                          </span>
+                        </Link>
+                        <Link
+                          href={`/${locale}/profile`}
+                          onClick={() => setShowUserMenu(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-forest-50 transition-colors"
+                        >
+                          <User className="w-4 h-4 text-forest-600" />
+                          <span className="text-forest-900 font-medium">
+                            {locale === 'ar' ? 'الملف الشخصي' : 'Profile'}
+                          </span>
+                        </Link>
+                        {user.role === 'admin' && (
+                          <Link
+                            href={`/${locale}/admin`}
+                            onClick={() => setShowUserMenu(false)}
+                            className="flex items-center gap-3 px-4 py-2.5 hover:bg-forest-50 transition-colors"
+                          >
+                            <ShieldCheck className="w-4 h-4 text-forest-600" />
+                            <span className="text-forest-900 font-medium">
+                              {locale === 'ar' ? 'الإدارة' : 'Admin'}
+                            </span>
+                          </Link>
+                        )}
+                      </div>
+                      <div className="border-t border-forest-100">
+                        <button
+                          onClick={handleLogout}
+                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-red-50 transition-colors w-full text-left"
+                        >
+                          <LogOut className="w-4 h-4 text-red-600" />
+                          <span className="text-red-700 font-medium">
+                            {locale === 'ar' ? 'تسجيل الخروج' : 'Logout'}
+                          </span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
 
             <LanguageSwitcher />
           </div>
@@ -195,21 +316,87 @@ export function Header() {
                   );
                 })}
 
-                {/* Mobile CTA Button */}
-                <a
-                  href="tel:+963XXXXXXXXX"
-                  className="block mt-4"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <Button
-                    size="md"
-                    variant="secondary"
-                    className="w-full flex items-center justify-center gap-2"
+                {/* User Section or Login Button */}
+                {user ? (
+                  <div className="mt-4 p-4 bg-white/10 rounded-2xl">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-full bg-sage-500 flex items-center justify-center">
+                        <span className="text-white font-semibold">
+                          {user.firstName?.charAt(0) || 'U'}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-cream-50 font-semibold">
+                          {user.firstName} {user.lastName}
+                        </p>
+                        <p className="text-xs text-cream-300 capitalize">{user.role}</p>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Link
+                        href={`/${locale}/dashboard`}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 bg-white/10 hover:bg-white/20 rounded-xl transition-colors"
+                      >
+                        <LayoutDashboard className="w-4 h-4 text-cream-50" />
+                        <span className="text-cream-50 text-sm">
+                          {locale === 'ar' ? 'لوحة التحكم' : 'Dashboard'}
+                        </span>
+                      </Link>
+                      <Link
+                        href={`/${locale}/profile`}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 bg-white/10 hover:bg-white/20 rounded-xl transition-colors"
+                      >
+                        <User className="w-4 h-4 text-cream-50" />
+                        <span className="text-cream-50 text-sm">
+                          {locale === 'ar' ? 'الملف الشخصي' : 'Profile'}
+                        </span>
+                      </Link>
+                      {user.role === 'admin' && (
+                        <Link
+                          href={`/${locale}/admin`}
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="flex items-center gap-2 px-3 py-2 bg-white/10 hover:bg-white/20 rounded-xl transition-colors"
+                        >
+                          <ShieldCheck className="w-4 h-4 text-sage-300" />
+                          <span className="text-cream-50 text-sm">
+                            {locale === 'ar' ? 'الإدارة' : 'Admin'}
+                          </span>
+                        </Link>
+                      )}
+                      <button
+                        onClick={() => {
+                          handleLogout();
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className="flex items-center gap-2 px-3 py-2 bg-red-500/20 hover:bg-red-500/30 rounded-xl transition-colors w-full"
+                      >
+                        <LogOut className="w-4 h-4 text-red-300" />
+                        <span className="text-red-300 text-sm">
+                          {locale === 'ar' ? 'تسجيل الخروج' : 'Logout'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <a
+                    href="https://www.instagram.com/americanfamilyclub/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block mt-4"
                   >
-                    <Phone className="w-5 h-5" />
-                    {t('bookNow')}
-                  </Button>
-                </a>
+                    <Button
+                      size="md"
+                      variant="primary"
+                      className="w-full flex items-center justify-center gap-2"
+                    >
+                      <Instagram className="w-5 h-5" />
+                      {locale === 'ar' ? 'احجز الآن' : 'Book Now'}
+                    </Button>
+                  </a>
+                )}
 
                 <div className="pt-4 border-b border-white/10 pb-4">
                   <LanguageSwitcher />

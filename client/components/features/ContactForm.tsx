@@ -6,14 +6,14 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { toast } from 'sonner';
-import { contactApi } from '@/lib/api';
+import { useSubmitInquiry } from '@/hooks';
 import { motion } from 'framer-motion';
 import { Send, CheckCircle2 } from 'lucide-react';
 
 export function ContactForm() {
   const t = useTranslations('contact.form');
   const locale = useLocale();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitInquiry = useSubmitInquiry();
   const [isSuccess, setIsSuccess] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -34,12 +34,9 @@ export function ContactForm() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
 
     try {
-      // Mock API call for development - replace with real API
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      // await contactApi.submit({ ...formData, language: locale });
+      await submitInquiry.mutateAsync(formData);
 
       setIsSuccess(true);
       toast.success(t('success'));
@@ -54,10 +51,8 @@ export function ContactForm() {
 
       // Reset success state after 3 seconds
       setTimeout(() => setIsSuccess(false), 3000);
-    } catch (error) {
-      toast.error(t('error'));
-    } finally {
-      setIsSubmitting(false);
+    } catch (error: any) {
+      toast.error(error.message || t('error'));
     }
   };
 
@@ -144,7 +139,7 @@ export function ContactForm() {
               type="submit"
               size="lg"
               className="w-full bg-gradient-to-r from-forest-700 to-forest-600 hover:from-forest-800 hover:to-forest-700 text-cream-50 shadow-xl shadow-forest-500/30 transition-all duration-300"
-              isLoading={isSubmitting}
+              isLoading={submitInquiry.isPending}
             >
               {isSuccess ? (
                 <>

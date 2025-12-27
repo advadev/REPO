@@ -6,6 +6,20 @@ import { MenuItemCard } from './MenuItemCard';
 import { motion } from 'framer-motion';
 import { Utensils, Coffee, Dessert, Salad } from 'lucide-react';
 
+/**
+ * TODO: Backend Integration Needed
+ *
+ * This component currently uses mock data because the backend MenuItem model
+ * doesn't have a venueId field. To properly integrate with the backend, we need to:
+ *
+ * 1. Add a venueId field to the MenuItem model in the backend
+ * 2. Update the API to support filtering menu items by venue
+ * 3. Replace mock data with useMenuItems(venueId) hook
+ *
+ * Alternative approach: Restructure to show MenuCategory -> MenuItem
+ * instead of Venue -> MenuItem
+ */
+
 // Extended type for mock data (includes category for easier development)
 interface MockMenuItem extends Omit<MenuItem, 'dietary' | 'available' | 'featured'> {
   category: BilingualText;
@@ -14,7 +28,7 @@ interface MockMenuItem extends Omit<MenuItem, 'dietary' | 'available' | 'feature
   isFeatured?: boolean;
 }
 
-// Mock menu items for development
+// Mock menu items for development (until backend supports venue-based filtering)
 const mockMenuItems: MockMenuItem[] = [
   {
     _id: '1',

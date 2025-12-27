@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'sage';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
   children: React.ReactNode;
@@ -49,6 +49,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             // Ghost - Transparent
             'text-forest-800 hover:bg-forest-50 active:bg-forest-100':
               variant === 'ghost',
+
+            // Sage - Gradient sage for admin dark theme
+            'bg-gradient-to-r from-sage-500 to-sage-600 text-white hover:from-sage-600 hover:to-sage-700 active:from-sage-700 active:to-sage-800 shadow-lg shadow-sage-500/30 hover:shadow-xl hover:shadow-sage-500/40':
+              variant === 'sage',
           },
 
           // Size styles

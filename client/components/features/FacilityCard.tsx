@@ -2,9 +2,8 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { Clock, Users, ArrowRight, Star } from 'lucide-react';
+import { Clock, ArrowRight, Star } from 'lucide-react';
 import { Facility } from '@/types';
-import { formatCurrency } from '@/lib/utils';
 
 interface FacilityCardProps {
   facility: Facility;
@@ -48,15 +47,6 @@ export function FacilityCard({ facility, locale, onClick }: FacilityCardProps) {
             </span>
           </div>
 
-          {/* Price Badge (if exists) */}
-          {facility.pricing && (
-            <div className="absolute top-4 right-4">
-              <span className="inline-flex items-center px-4 py-2 bg-sage-500 backdrop-blur-sm rounded-full text-sm font-bold text-white shadow-lg">
-                {formatCurrency(facility.pricing.amount, facility.pricing.currency, locale)}
-              </span>
-            </div>
-          )}
-
           {/* Bottom Title Overlay */}
           <div className="absolute bottom-0 left-0 right-0 p-6">
             <h3 className="font-display text-2xl md:text-3xl font-bold text-cream-50 mb-2 group-hover:text-sage-200 transition-colors">
@@ -75,12 +65,6 @@ export function FacilityCard({ facility, locale, onClick }: FacilityCardProps) {
           {/* Meta Info */}
           <div className="flex items-center justify-between pt-4 border-t border-forest-100">
             <div className="flex items-center gap-4 text-sm text-forest-600">
-              {facility.capacity && (
-                <div className="flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-sage-500" />
-                  <span className="font-medium">{facility.capacity}</span>
-                </div>
-              )}
               {facility.operatingHours && (
                 <div className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-sage-500" />

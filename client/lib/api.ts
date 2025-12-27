@@ -1,7 +1,32 @@
-import { Facility, MenuCategory, MenuItem, ContactSubmission } from '@/types';
+/**
+ * API Client for American Family Club
+ * Handles all communication with the backend API
+ */
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+
+/**
+ * Standard API response format from backend
+ */
+interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+  count?: number;
+}
+
+/**
+ * API error response format
+ */
+interface ApiError {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    stack?: string;
+  };
+}
 
 class ApiClient {
   private baseURL: string;
@@ -10,13 +35,19 @@ class ApiClient {
     this.baseURL = baseURL;
   }
 
+  /**
+   * Get authorization header with JWT token
+   */
   private getAuthHeader(): HeadersInit {
     if (typeof window === 'undefined') return {};
 
-    const token = localStorage.getItem('adminToken');
+    const token = localStorage.getItem('accessToken');
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
+  /**
+   * Generic GET request
+   */
   async get<T>(
     endpoint: string,
     params?: Record<string, string>
@@ -34,58 +65,85 @@ class ApiClient {
         'Content-Type': 'application/json',
         ...this.getAuthHeader(),
       },
+      credentials: 'include', // Include cookies for refresh tokens
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({
-        message: 'An error occurred',
+      const error: ApiError = await response.json().catch(() => ({
+        success: false,
+        error: {
+          code: 'UNKNOWN_ERROR',
+          message: 'An error occurred',
+        },
       }));
-      throw new Error(error.message || `HTTP ${response.status}`);
+      throw new Error(error.error.message || `HTTP ${response.status}`);
     }
 
-    return response.json();
+    const data: ApiResponse<T> = await response.json();
+    return data.data;
   }
 
-  async post<T>(endpoint: string, data: any): Promise<T> {
+  /**
+   * Generic POST request
+   */
+  async post<T>(endpoint: string, body: any): Promise<T> {
     const response = await fetch(`${this.baseURL}${endpoint}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         ...this.getAuthHeader(),
       },
-      body: JSON.stringify(data),
+      credentials: 'include',
+      body: JSON.stringify(body),
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({
-        message: 'An error occurred',
+      const error: ApiError = await response.json().catch(() => ({
+        success: false,
+        error: {
+          code: 'UNKNOWN_ERROR',
+          message: 'An error occurred',
+        },
       }));
-      throw new Error(error.message || `HTTP ${response.status}`);
+      throw new Error(error.error.message || `HTTP ${response.status}`);
     }
 
-    return response.json();
+    const data: ApiResponse<T> = await response.json();
+    return data.data;
   }
 
-  async put<T>(endpoint: string, data: any): Promise<T> {
+  /**
+   * Generic PUT request
+   */
+  async put<T>(endpoint: string, body: any): Promise<T> {
     const response = await fetch(`${this.baseURL}${endpoint}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
         ...this.getAuthHeader(),
       },
-      body: JSON.stringify(data),
+      credentials: 'include',
+      body: JSON.stringify(body),
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({
-        message: 'An error occurred',
+      const error: ApiError = await response.json().catch(() => ({
+        success: false,
+        error: {
+          code: 'UNKNOWN_ERROR',
+          message: 'An error occurred',
+        },
       }));
-      throw new Error(error.message || `HTTP ${response.status}`);
+      throw new Error(error.error.message || `HTTP ${response.status}`);
     }
 
-    return response.json();
+    const data: ApiResponse<T> = await response.json();
+    return data.data;
   }
 
+  /**
+   * Generic DELETE request
+   */
   async delete<T>(endpoint: string): Promise<T> {
     const response = await fetch(`${this.baseURL}${endpoint}`, {
       method: 'DELETE',
@@ -93,79 +151,118 @@ class ApiClient {
         'Content-Type': 'application/json',
         ...this.getAuthHeader(),
       },
+      credentials: 'include',
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({
-        message: 'An error occurred',
+      const error: ApiError = await response.json().catch(() => ({
+        success: false,
+        error: {
+          code: 'UNKNOWN_ERROR',
+          message: 'An error occurred',
+        },
       }));
-      throw new Error(error.message || `HTTP ${response.status}`);
+      throw new Error(error.error.message || `HTTP ${response.status}`);
     }
 
-    return response.json();
+    const data: ApiResponse<T> = await response.json();
+    return data.data;
   }
 
-  async uploadImage(file: File, folder: string = 'afc'): Promise<string> {
+  /**
+   * Upload single image to Cloudinary
+   */
+  async uploadImage(file: File): Promise<{
+    url: string;
+    publicId: string;
+    width: number;
+    height: number;
+    format: string;
+  }> {
     const formData = new FormData();
     formData.append('image', file);
-    formData.append('folder', folder);
 
-    const response = await fetch(`${this.baseURL}/upload`, {
+    const response = await fetch(`${this.baseURL}/upload/image`, {
       method: 'POST',
       headers: this.getAuthHeader(),
+      credentials: 'include',
       body: formData,
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({
-        message: 'Image upload failed',
+      const error: ApiError = await response.json().catch(() => ({
+        success: false,
+        error: {
+          code: 'UPLOAD_ERROR',
+          message: 'Image upload failed',
+        },
       }));
-      throw new Error(error.message || 'Image upload failed');
+      throw new Error(error.error.message || 'Image upload failed');
     }
 
-    const data = await response.json();
-    return data.url;
+    const data: ApiResponse<{
+      url: string;
+      publicId: string;
+      width: number;
+      height: number;
+      format: string;
+    }> = await response.json();
+    return data.data;
+  }
+
+  /**
+   * Upload multiple images to Cloudinary
+   */
+  async uploadImages(files: File[]): Promise<
+    Array<{
+      url: string;
+      publicId: string;
+      width: number;
+      height: number;
+      format: string;
+    }>
+  > {
+    const formData = new FormData();
+    files.forEach((file) => {
+      formData.append('images', file);
+    });
+
+    const response = await fetch(`${this.baseURL}/upload/images`, {
+      method: 'POST',
+      headers: this.getAuthHeader(),
+      credentials: 'include',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const error: ApiError = await response.json().catch(() => ({
+        success: false,
+        error: {
+          code: 'UPLOAD_ERROR',
+          message: 'Images upload failed',
+        },
+      }));
+      throw new Error(error.error.message || 'Images upload failed');
+    }
+
+    const data: ApiResponse<
+      Array<{
+        url: string;
+        publicId: string;
+        width: number;
+        height: number;
+        format: string;
+      }>
+    > = await response.json();
+    return data.data;
+  }
+
+  /**
+   * Delete image from Cloudinary
+   */
+  async deleteImage(publicId: string): Promise<{}> {
+    return this.delete(`/upload/${encodeURIComponent(publicId)}`);
   }
 }
 
 export const api = new ApiClient(API_BASE_URL);
-
-// Export specific API methods for convenience
-export const facilitiesApi = {
-  getAll: (type?: string): Promise<Facility[]> => {
-    const params = type ? { type } : undefined;
-    return api.get<Facility[]>('/facilities', params);
-  },
-  getById: (id: string): Promise<Facility> => api.get<Facility>(`/facilities/${id}`),
-  create: (data: any): Promise<Facility> => api.post<Facility>('/facilities', data),
-  update: (id: string, data: any): Promise<Facility> => api.put<Facility>(`/facilities/${id}`, data),
-  delete: (id: string): Promise<{ success: boolean }> => api.delete<{ success: boolean }>(`/facilities/${id}`),
-};
-
-export const menuApi = {
-  getCategories: () => api.get('/menu/categories'),
-  getItems: (category?: string) => {
-    const endpoint = category
-      ? `/menu/categories/${category}/items`
-      : '/menu/items';
-    return api.get(endpoint);
-  },
-  createCategory: (data: any) => api.post('/menu/categories', data),
-  createItem: (data: any) => api.post('/menu/items', data),
-  updateItem: (id: string, data: any) => api.put(`/menu/items/${id}`, data),
-  deleteItem: (id: string) => api.delete(`/menu/items/${id}`),
-};
-
-export const contactApi = {
-  submit: (data: any) => api.post('/contact', data),
-  getSubmissions: () => api.get('/contact/submissions'),
-  markAsRead: (id: string) =>
-    api.put(`/contact/submissions/${id}/read`, {}),
-};
-
-export const authApi = {
-  login: (email: string, password: string) =>
-    api.post('/auth/login', { email, password }),
-  logout: () => api.post('/auth/logout', {}),
-  getMe: () => api.get('/auth/me'),
-};
