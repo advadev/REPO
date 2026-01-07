@@ -78,11 +78,22 @@ export function MenuItemCard({ item, locale }: MenuItemCardProps) {
               </div>
             )}
 
-            {/* Price Badge - Larger on mobile */}
-            <div className="absolute top-3 right-3 md:top-4 md:right-4">
-              <span className="inline-flex items-center px-3 py-1.5 md:px-4 md:py-2 bg-forest-800/95 backdrop-blur-sm rounded-full text-sm md:text-base font-bold text-sage-300 shadow-lg border border-sage-400/30">
-                {formatCurrency(item.price, item.currency, locale)}
-              </span>
+            {/* Price Badge - Dual pricing on mobile & desktop */}
+            <div className="absolute top-3 right-3 md:top-4 md:right-4 flex flex-col gap-1">
+              {item.price && typeof item.price === 'object' && item.price.usd !== undefined ? (
+                <>
+                  <span className="inline-flex items-center px-3 py-1.5 md:px-4 md:py-2 bg-forest-800/95 backdrop-blur-sm rounded-full text-xs md:text-sm font-bold text-sage-300 shadow-lg border border-sage-400/30">
+                    ${item.price.usd.toFixed(2)}
+                  </span>
+                  <span className="inline-flex items-center px-3 py-1.5 md:px-4 md:py-2 bg-forest-800/95 backdrop-blur-sm rounded-full text-xs md:text-sm font-bold text-sage-300 shadow-lg border border-sage-400/30">
+                    {item.price.syp.toLocaleString()} ل.س
+                  </span>
+                </>
+              ) : (
+                <span className="inline-flex items-center px-3 py-1.5 md:px-4 md:py-2 bg-forest-800/95 backdrop-blur-sm rounded-full text-xs md:text-sm font-bold text-sage-300 shadow-lg border border-sage-400/30">
+                  {typeof item.price === 'number' ? `$${item.price.toFixed(2)}` : 'N/A'}
+                </span>
+              )}
             </div>
 
             {/* Unavailable Overlay */}

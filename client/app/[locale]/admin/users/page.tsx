@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { useLocale } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -25,10 +25,8 @@ import {
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { AdminPageWrapper } from '@/components/admin/AdminPageWrapper';
-import { AdminStatCard } from '@/components/admin/AdminStatCard';
-import { AdminCard } from '@/components/admin/AdminCard';
-import { useUsers, useCreateUser, useUpdateUser, useDeleteUser } from '@/hooks';
+import { AdminLayout, AdminPageWrapper, AdminStatCard, AdminCard } from '@/components/admin';
+import { useUsers, useCreateUser, useUpdateUser, useDeleteUser, useFacilities } from '@/hooks';
 import { User, UserFormData } from '@/types';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -92,11 +90,12 @@ function UsersAdminContent() {
   };
 
   return (
-    <AdminPageWrapper
-      title={locale === 'ar' ? 'إدارة المستخدمين' : 'User Management'}
-      description={locale === 'ar' ? 'إدارة المستخدمين والصلاحيات' : 'Manage users and permissions'}
-      icon={<Users className="w-7 h-7 text-white" />}
-    >
+    <AdminLayout>
+      <AdminPageWrapper
+        title={locale === 'ar' ? 'إدارة المستخدمين' : 'User Management'}
+        description={locale === 'ar' ? 'إدارة المستخدمين والصلاحيات' : 'Manage users and permissions'}
+        icon={<Users className="w-7 h-7 text-white" />}
+      >
       <div className="space-y-6">
         {/* Action Button */}
         <div className="flex justify-end">
@@ -221,6 +220,9 @@ function UsersAdminContent() {
                       {locale === 'ar' ? 'الدور' : 'Role'}
                     </th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-cream-50">
+                      {locale === 'ar' ? 'المرافق المخصصة' : 'Assigned Facilities'}
+                    </th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-cream-50">
                       {locale === 'ar' ? 'الحالة' : 'Status'}
                     </th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-cream-50">
@@ -282,6 +284,40 @@ function UsersAdminContent() {
                             : (locale === 'ar' ? 'موظف' : 'Staff')
                           }
                         </span>
+                      </td>
+
+                      {/* Assigned Facilities */}
+                      <td className="px-6 py-4">
+                        {user.role === 'staff' && user.assignedFacilities && user.assignedFacilities.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {user.assignedFacilities.slice(0, 2).map((facility, idx) => (
+                              <span
+                                key={idx}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-sage-500/20 text-sage-300 border border-sage-400/30"
+                              >
+                                <Building2 className="w-3 h-3" />
+                                {typeof facility === 'string'
+                                  ? facility.slice(0, 8) + '...'
+                                  : locale === 'ar'
+                                  ? facility.name?.ar || '—'
+                                  : facility.name?.en || '—'
+                                }
+                              </span>
+                            ))}
+                            {user.assignedFacilities.length > 2 && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-forest-700/50 text-cream-300">
+                                +{user.assignedFacilities.length - 2}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-cream-400 text-sm">
+                            {user.role === 'admin'
+                              ? (locale === 'ar' ? 'كل المرافق' : 'All facilities')
+                              : (locale === 'ar' ? 'غير محدد' : 'None')
+                            }
+                          </span>
+                        )}
                       </td>
 
                       {/* Status */}
@@ -365,7 +401,8 @@ function UsersAdminContent() {
         isLoading={deleteUser.isPending}
         variant="danger"
       />
-    </AdminPageWrapper>
+      </AdminPageWrapper>
+    </AdminLayout>
   );
 }
 
@@ -386,17 +423,52 @@ function UserFormModal({
   const isEditing = !!user;
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
+  const { data: facilities = [] } = useFacilities();
   const [showPassword, setShowPassword] = useState(false);
 
   const [formData, setFormData] = useState<UserFormData>({
-    email: user?.email || '',
+    email: '',
     password: '',
-    firstName: user?.firstName || '',
-    lastName: user?.lastName || '',
-    phone: user?.phone || '',
-    role: user?.role || 'staff',
-    isActive: user?.isActive ?? true,
+    firstName: '',
+    lastName: '',
+    phone: '',
+    role: 'staff',
+    assignedFacilities: [],
+    isActive: true,
   });
+
+  // Update form data when user changes
+  useEffect(() => {
+    if (user) {
+      // Extract facility IDs from assigned facilities
+      const facilityIds = user.assignedFacilities
+        ? user.assignedFacilities.map(f => typeof f === 'string' ? f : f._id)
+        : [];
+
+      setFormData({
+        email: user.email || '',
+        password: '',
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        phone: user.phone || '',
+        role: user.role || 'staff',
+        assignedFacilities: facilityIds,
+        isActive: user.isActive ?? true,
+      });
+    } else {
+      // Reset for new user
+      setFormData({
+        email: '',
+        password: '',
+        firstName: '',
+        lastName: '',
+        phone: '',
+        role: 'staff',
+        assignedFacilities: [],
+        isActive: true,
+      });
+    }
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -567,6 +639,74 @@ function UserFormModal({
                       </select>
                     </div>
                   </div>
+
+                  {/* Assigned Facilities (Staff Only) */}
+                  {formData.role === 'staff' && (
+                    <div>
+                      <label className="block text-sm font-semibold text-cream-50 mb-3">
+                        <Building2 className="w-4 h-4 inline mr-2" />
+                        {locale === 'ar' ? 'المرافق المخصصة' : 'Assigned Facilities'} *
+                      </label>
+                      {facilities.length === 0 ? (
+                        <p className="text-cream-400 text-sm">
+                          {locale === 'ar' ? 'لا توجد مرافق متاحة' : 'No facilities available'}
+                        </p>
+                      ) : (
+                        <div className="p-4 bg-forest-800/50 border border-cream-200/20 rounded-2xl space-y-2 max-h-60 overflow-y-auto">
+                          {facilities.map((facility) => {
+                            const isSelected = formData.assignedFacilities?.includes(facility._id) || false;
+                            return (
+                              <label
+                                key={facility._id}
+                                className={cn(
+                                  'flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all',
+                                  isSelected
+                                    ? 'bg-sage-500/20 border border-sage-400/30'
+                                    : 'hover:bg-forest-700/50'
+                                )}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isSelected}
+                                  onChange={(e) => {
+                                    const newFacilities = e.target.checked
+                                      ? [...(formData.assignedFacilities || []), facility._id]
+                                      : formData.assignedFacilities?.filter(id => id !== facility._id) || [];
+                                    setFormData({ ...formData, assignedFacilities: newFacilities });
+                                  }}
+                                  className="w-4 h-4 rounded border-cream-200/30 text-sage-500 focus:ring-sage-400 bg-forest-800/50"
+                                />
+                                <Building2 className="w-4 h-4 text-sage-400" />
+                                <span className="text-cream-100 font-medium">
+                                  {locale === 'ar' ? facility.name.ar : facility.name.en}
+                                </span>
+                                <span className="ml-auto text-xs text-cream-400 capitalize">
+                                  {facility.type}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
+                      {formData.assignedFacilities && formData.assignedFacilities.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {formData.assignedFacilities.map((facilityId) => {
+                            const facility = facilities.find(f => f._id === facilityId);
+                            if (!facility) return null;
+                            return (
+                              <span
+                                key={facilityId}
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sage-500/20 text-sage-300 border border-sage-400/30"
+                              >
+                                <Building2 className="w-3 h-3" />
+                                {locale === 'ar' ? facility.name.ar : facility.name.en}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Active Status */}
                   <div className="flex items-center gap-3">

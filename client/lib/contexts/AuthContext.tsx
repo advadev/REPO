@@ -35,8 +35,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const currentUser = await authService.getCurrentUser();
         setUser(currentUser);
       }
-    } catch (error) {
-      console.error('Auth check failed:', error);
+    } catch (error: any) {
+      // Only log unexpected errors (not auth failures which are normal)
+      if (error?.code !== 'INVALID_TOKEN' && error?.code !== 'NO_TOKEN') {
+        console.error('Auth check failed:', error);
+      }
       // Clear invalid token
       localStorage.removeItem('accessToken');
       setUser(null);
@@ -69,8 +72,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const currentUser = await authService.getCurrentUser();
       setUser(currentUser);
-    } catch (error) {
-      console.error('Failed to refresh user:', error);
+    } catch (error: any) {
+      // Only log unexpected errors (not auth failures which are normal)
+      if (error?.code !== 'INVALID_TOKEN' && error?.code !== 'NO_TOKEN') {
+        console.error('Failed to refresh user:', error);
+      }
       setUser(null);
     }
   };

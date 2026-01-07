@@ -103,57 +103,7 @@ const authorize = (...roles) => {
   };
 };
 
-/**
- * Check if user is staff assigned to specific facility
- * For staff: can only access their assigned facility
- * For admin: can access all facilities
- */
-const checkFacilityAccess = asyncHandler(async (req, res, next) => {
-  if (!req.user) {
-    return next(
-      new ErrorResponse(
-        'Not authorized to access this route',
-        401,
-        'NO_USER'
-      )
-    );
-  }
-
-  // Admin has access to all facilities
-  if (req.user.role === 'admin') {
-    return next();
-  }
-
-  // Get facility ID from params or body
-  const facilityId = req.params.facilityId || req.params.id || req.body.facility;
-
-  // Staff must have an assigned facility
-  if (!req.user.assignedFacility) {
-    return next(
-      new ErrorResponse(
-        'You are not assigned to any facility',
-        403,
-        'NO_FACILITY_ASSIGNED'
-      )
-    );
-  }
-
-  // Check if facility matches assigned facility
-  if (req.user.assignedFacility.toString() !== facilityId) {
-    return next(
-      new ErrorResponse(
-        'You can only access your assigned facility',
-        403,
-        'FACILITY_ACCESS_DENIED'
-      )
-    );
-  }
-
-  next();
-});
-
 module.exports = {
   protect,
   authorize,
-  checkFacilityAccess,
 };

@@ -1,6 +1,33 @@
 const asyncHandler = require('../utils/asyncHandler');
 const ErrorResponse = require('../utils/ErrorResponse');
-const { MenuItem } = require('../models');
+const { MenuItem, Venue, Facility } = require('../models');
+
+/**
+ * Helper function to check if staff has access to a venue
+ * Staff can access a venue if they have a facility assigned that matches the venue type
+ */
+const checkVenueAccess = async (user, venueId) => {
+  // Admin has access to all venues
+  if (user.role === 'admin') {
+    return true;
+  }
+
+  // Get the venue
+  const venue = await Venue.findById(venueId);
+  if (!venue) {
+    return false;
+  }
+
+  // Get staff's assigned facilities
+  const facilities = await Facility.find({
+    _id: { $in: user.assignedFacilities },
+  });
+
+  // Check if any assigned facility matches the venue type
+  const hasAccess = facilities.some(facility => facility.type === venue.type);
+
+  return hasAccess;
+};
 
 /**
  * @desc    Get all menu items
@@ -45,9 +72,23 @@ const getMenuItem = asyncHandler(async (req, res, next) => {
 /**
  * @desc    Create new menu item
  * @route   POST /api/v1/menu-items
- * @access  Private (Admin only)
+ * @access  Private (Admin/Staff)
  */
 const createMenuItem = asyncHandler(async (req, res, next) => {
+  // Check if staff has access to this venue
+  if (req.user.role === 'staff') {
+    const hasAccess = await checkVenueAccess(req.user, req.body.venue);
+    if (!hasAccess) {
+      return next(
+        new ErrorResponse(
+          'You do not have access to create menu items for this venue',
+          403,
+          'VENUE_ACCESS_DENIED'
+        )
+      );
+    }
+  }
+
   const item = await MenuItem.create(req.body);
 
   res.status(201).json({
@@ -60,7 +101,7 @@ const createMenuItem = asyncHandler(async (req, res, next) => {
 /**
  * @desc    Update menu item
  * @route   PUT /api/v1/menu-items/:id
- * @access  Private (Admin only)
+ * @access  Private (Admin/Staff)
  */
 const updateMenuItem = asyncHandler(async (req, res, next) => {
   let item = await MenuItem.findById(req.params.id);
@@ -69,6 +110,20 @@ const updateMenuItem = asyncHandler(async (req, res, next) => {
     return next(
       new ErrorResponse('Menu item not found', 404, 'ITEM_NOT_FOUND')
     );
+  }
+
+  // Check if staff has access to this venue
+  if (req.user.role === 'staff') {
+    const hasAccess = await checkVenueAccess(req.user, item.venue);
+    if (!hasAccess) {
+      return next(
+        new ErrorResponse(
+          'You do not have access to update this menu item',
+          403,
+          'VENUE_ACCESS_DENIED'
+        )
+      );
+    }
   }
 
   item = await MenuItem.findByIdAndUpdate(req.params.id, req.body, {
@@ -86,7 +141,7 @@ const updateMenuItem = asyncHandler(async (req, res, next) => {
 /**
  * @desc    Delete menu item
  * @route   DELETE /api/v1/menu-items/:id
- * @access  Private (Admin only)
+ * @access  Private (Admin/Staff)
  */
 const deleteMenuItem = asyncHandler(async (req, res, next) => {
   const item = await MenuItem.findById(req.params.id);
@@ -95,6 +150,20 @@ const deleteMenuItem = asyncHandler(async (req, res, next) => {
     return next(
       new ErrorResponse('Menu item not found', 404, 'ITEM_NOT_FOUND')
     );
+  }
+
+  // Check if staff has access to this venue
+  if (req.user.role === 'staff') {
+    const hasAccess = await checkVenueAccess(req.user, item.venue);
+    if (!hasAccess) {
+      return next(
+        new ErrorResponse(
+          'You do not have access to delete this menu item',
+          403,
+          'VENUE_ACCESS_DENIED'
+        )
+      );
+    }
   }
 
   await item.deleteOne();

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, use } from 'react';
 import { motion } from 'framer-motion';
 import {
   Search,
@@ -17,18 +17,17 @@ import {
 import { useSubscriptions, useDeleteSubscription } from '@/hooks/useSubscriptions';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/Button';
-import { AdminPageWrapper } from '@/components/admin/AdminPageWrapper';
-import { AdminStatCard } from '@/components/admin/AdminStatCard';
-import { AdminCard } from '@/components/admin/AdminCard';
+import { AdminLayout, AdminPageWrapper, AdminStatCard, AdminCard } from '@/components/admin';
 import type { Subscription } from '@/types';
 import { toast } from 'sonner';
 import { format, isToday, isThisWeek, isThisMonth } from 'date-fns';
 
 export default function SubscriptionsPage({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = use(params);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [deleteConfirm, setDeleteConfirm] = useState<Subscription | null>(null);
@@ -115,14 +114,15 @@ export default function SubscriptionsPage({
   };
 
   return (
-    <AdminPageWrapper
-      title={locale === 'ar' ? 'إدارة الاشتراكات' : 'Newsletter Subscriptions'}
-      description={
-        locale === 'ar'
-          ? 'عرض وإدارة اشتراكات النشرة الإخبارية'
-          : 'Manage newsletter subscribers'
-      }
-      icon={<Mail className="w-7 h-7 text-white" />}
+    <AdminLayout>
+      <AdminPageWrapper
+        title={locale === 'ar' ? 'إدارة الاشتراكات' : 'Newsletter Subscriptions'}
+        description={
+          locale === 'ar'
+            ? 'عرض وإدارة اشتراكات النشرة الإخبارية'
+            : 'Manage newsletter subscribers'
+        }
+        icon={<Mail className="w-7 h-7 text-white" />}
       action={
         <Button
           onClick={handleExport}
@@ -139,7 +139,7 @@ export default function SubscriptionsPage({
         <AdminStatCard
           title={locale === 'ar' ? 'إجمالي الاشتراكات' : 'Total Subscriptions'}
           value={stats.total}
-          icon={<Users className="w-6 h-6" />}
+          icon={Users}
           gradient="blue"
           delay={0.1}
         />
@@ -147,7 +147,7 @@ export default function SubscriptionsPage({
         <AdminStatCard
           title={locale === 'ar' ? 'نشط' : 'Active'}
           value={stats.active}
-          icon={<UserCheck className="w-6 h-6" />}
+          icon={UserCheck}
           gradient="green"
           delay={0.2}
         />
@@ -155,7 +155,7 @@ export default function SubscriptionsPage({
         <AdminStatCard
           title={locale === 'ar' ? 'غير نشط' : 'Inactive'}
           value={stats.inactive}
-          icon={<UserX className="w-6 h-6" />}
+          icon={UserX}
           gradient="orange"
           delay={0.3}
         />
@@ -163,7 +163,7 @@ export default function SubscriptionsPage({
         <AdminStatCard
           title={locale === 'ar' ? 'هذا الشهر' : 'This Month'}
           value={stats.thisMonth}
-          icon={<TrendingUp className="w-6 h-6" />}
+          icon={TrendingUp}
           gradient="purple"
           delay={0.4}
         />
@@ -390,6 +390,7 @@ export default function SubscriptionsPage({
         isLoading={deleteMutation.isPending}
         variant="danger"
       />
-    </AdminPageWrapper>
+      </AdminPageWrapper>
+    </AdminLayout>
   );
 }

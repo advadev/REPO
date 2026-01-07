@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, use } from 'react';
 import { motion } from 'framer-motion';
 import {
   Search,
@@ -18,9 +18,7 @@ import {
 import { useInquiries, useDeleteInquiry } from '@/hooks/useInquiries';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/Button';
-import { AdminPageWrapper } from '@/components/admin/AdminPageWrapper';
-import { AdminStatCard } from '@/components/admin/AdminStatCard';
-import { AdminCard } from '@/components/admin/AdminCard';
+import { AdminLayout, AdminPageWrapper, AdminStatCard, AdminCard } from '@/components/admin';
 import type { Inquiry } from '@/types';
 import { toast } from 'sonner';
 import { format, isToday } from 'date-fns';
@@ -158,10 +156,11 @@ function InquiryDetailModal({ isOpen, onClose, inquiry, locale }: InquiryDetailM
 }
 
 export default function InquiriesPage({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = use(params);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'unread' | 'read'>('all');
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
@@ -232,15 +231,16 @@ export default function InquiriesPage({
   };
 
   return (
-    <AdminPageWrapper
-      title={locale === 'ar' ? 'إدارة الاستفسارات' : 'Inquiries Management'}
-      description={
-        locale === 'ar'
-          ? 'عرض وإدارة استفسارات العملاء'
-          : 'View and manage customer inquiries'
-      }
-      icon={<MessageSquare className="w-7 h-7 text-white" />}
-    >
+    <AdminLayout>
+      <AdminPageWrapper
+        title={locale === 'ar' ? 'إدارة الاستفسارات' : 'Inquiries Management'}
+        description={
+          locale === 'ar'
+            ? 'عرض وإدارة استفسارات العملاء'
+            : 'View and manage customer inquiries'
+        }
+        icon={<MessageSquare className="w-7 h-7 text-white" />}
+      >
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <AdminStatCard
@@ -483,6 +483,7 @@ export default function InquiriesPage({
         isLoading={deleteMutation.isPending}
         variant="danger"
       />
-    </AdminPageWrapper>
+      </AdminPageWrapper>
+    </AdminLayout>
   );
 }

@@ -9,7 +9,7 @@ const { User } = require('../models');
  */
 const getUsers = asyncHandler(async (req, res, next) => {
   const users = await User.find()
-    .populate('assignedFacility', 'name type slug')
+    .populate('assignedFacilities', 'name type slug')
     .sort({ createdAt: -1 });
 
   res.status(200).json({
@@ -26,7 +26,7 @@ const getUsers = asyncHandler(async (req, res, next) => {
  */
 const getUser = asyncHandler(async (req, res, next) => {
   const user = await User.findById(req.params.id).populate(
-    'assignedFacility',
+    'assignedFacilities',
     'name type slug'
   );
 
@@ -46,7 +46,7 @@ const getUser = asyncHandler(async (req, res, next) => {
  * @access  Private (Admin only)
  */
 const createUser = asyncHandler(async (req, res, next) => {
-  const { email, password, firstName, lastName, phone, role, assignedFacility } = req.body;
+  const { email, password, firstName, lastName, phone, role, assignedFacilities } = req.body;
 
   // Check if user already exists
   const existingUser = await User.findOne({ email });
@@ -64,7 +64,7 @@ const createUser = asyncHandler(async (req, res, next) => {
     lastName,
     phone,
     role: role || 'staff',
-    assignedFacility,
+    assignedFacilities,
   });
 
   res.status(201).json({
@@ -95,7 +95,7 @@ const updateUser = asyncHandler(async (req, res, next) => {
   user = await User.findByIdAndUpdate(req.params.id, req.body, {
     new: true,
     runValidators: true,
-  }).populate('assignedFacility', 'name type slug');
+  }).populate('assignedFacilities', 'name type slug');
 
   res.status(200).json({
     success: true,

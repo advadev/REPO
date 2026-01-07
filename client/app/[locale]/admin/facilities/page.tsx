@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { useLocale } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -27,9 +27,7 @@ import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ImageUpload } from '@/components/ui/ImageUpload';
-import { AdminPageWrapper } from '@/components/admin/AdminPageWrapper';
-import { AdminStatCard } from '@/components/admin/AdminStatCard';
-import { AdminCard } from '@/components/admin/AdminCard';
+import { AdminLayout, AdminPageWrapper, AdminStatCard, AdminCard } from '@/components/admin';
 import { useFacilities, useCreateFacility, useUpdateFacility, useDeleteFacility } from '@/hooks';
 import { Facility, FacilityType, FacilityFormData } from '@/types';
 import { toast } from 'sonner';
@@ -91,11 +89,12 @@ function FacilitiesAdminContent() {
   };
 
   return (
-    <AdminPageWrapper
-      title={locale === 'ar' ? 'إدارة المرافق' : 'Manage Facilities'}
-      description={locale === 'ar' ? 'إضافة، تعديل، وحذف المرافق' : 'Add, edit, and remove facilities'}
-      icon={<Building2 className="w-7 h-7 text-white" />}
-    >
+    <AdminLayout>
+      <AdminPageWrapper
+        title={locale === 'ar' ? 'إدارة المرافق' : 'Manage Facilities'}
+        description={locale === 'ar' ? 'إضافة، تعديل، وحذف المرافق' : 'Add, edit, and remove facilities'}
+        icon={<Building2 className="w-7 h-7 text-white" />}
+      >
       <div className="space-y-8">
         {/* Add Button */}
         <div className="flex justify-end">
@@ -303,6 +302,7 @@ function FacilitiesAdminContent() {
         variant="danger"
       />
     </AdminPageWrapper>
+    </AdminLayout>
   );
 }
 
@@ -325,16 +325,46 @@ function FacilityFormModal({
   const updateFacility = useUpdateFacility();
 
   const [formData, setFormData] = useState<FacilityFormData>({
-    type: facility?.type || 'other',
-    name: facility?.name || { en: '', ar: '' },
-    slug: facility?.slug || '',
-    description: facility?.description || { en: '', ar: '' },
-    images: facility?.images || [],
-    pricing: facility?.pricing || { en: '', ar: '' },
-    operatingHours: facility?.operatingHours || {},
-    amenities: facility?.amenities || {},
-    isActive: facility?.isActive ?? true,
+    type: 'other',
+    name: { en: '', ar: '' },
+    slug: '',
+    description: { en: '', ar: '' },
+    images: [],
+    pricing: { en: '', ar: '' },
+    operatingHours: {},
+    amenities: {},
+    isActive: true,
   });
+
+  // Update form data when facility changes
+  useEffect(() => {
+    if (facility) {
+      setFormData({
+        type: facility.type || 'other',
+        name: facility.name || { en: '', ar: '' },
+        slug: facility.slug || '',
+        description: facility.description || { en: '', ar: '' },
+        images: facility.images || [],
+        pricing: facility.pricing || { en: '', ar: '' },
+        operatingHours: facility.operatingHours || {},
+        amenities: facility.amenities || {},
+        isActive: facility.isActive ?? true,
+      });
+    } else {
+      // Reset form for new facility
+      setFormData({
+        type: 'other',
+        name: { en: '', ar: '' },
+        slug: '',
+        description: { en: '', ar: '' },
+        images: [],
+        pricing: { en: '', ar: '' },
+        operatingHours: {},
+        amenities: {},
+        isActive: true,
+      });
+    }
+  }, [facility]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

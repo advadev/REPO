@@ -14,7 +14,7 @@ export interface User {
   lastName: string;
   phone?: string;
   role: 'admin' | 'staff';
-  assignedFacility?: Facility | string;
+  assignedFacilities?: (Facility | string)[];
   isActive: boolean;
   lastLogin?: string;
   createdAt: string;
@@ -84,14 +84,29 @@ export interface Event {
 }
 
 // Venue Types
+export type VenueType =
+  | 'restaurant'
+  | 'cafe'
+  | 'pizza'
+  | 'burger'
+  | 'bakery'
+  | 'juice-bar';
+
 export interface Venue {
   _id: string;
+  type: VenueType;
   name: BilingualText;
   slug: string;
   description: BilingualText;
-  capacity?: number;
-  images: string[];
-  amenities: string[];
+  image: string;
+  cuisine?: BilingualText;
+  operatingHours?: Record<string, { open: string; close: string; closed: boolean }>;
+  contactInfo?: {
+    phone?: string;
+    extension?: string;
+  };
+  qrCode?: string;
+  order: number;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -100,11 +115,10 @@ export interface Venue {
 // Menu Types
 export interface MenuCategory {
   _id: string;
+  venue: Venue | string;
   name: BilingualText;
-  slug: string;
   description?: BilingualText;
-  image?: string;
-  displayOrder: number;
+  order: number;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -112,18 +126,24 @@ export interface MenuCategory {
 
 export interface MenuItem {
   _id: string;
-  name: BilingualText;
-  slug: string;
-  description?: BilingualText;
   category: MenuCategory | string;
-  price: number;
-  images: string[];
-  allergens: string[];
-  isVegetarian: boolean;
-  isVegan: boolean;
-  isGlutenFree: boolean;
+  venue: Venue | string;
+  name: BilingualText;
+  description?: BilingualText;
+  price: {
+    usd: number;
+    syp: number;
+  };
+  image?: string;
+  ingredients?: BilingualText & { en: string[]; ar: string[] };
+  allergens?: BilingualText & { en: string[]; ar: string[] };
+  dietaryInfo?: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
+  calories?: number;
   isAvailable: boolean;
-  displayOrder: number;
+  isPopular: boolean;
+  isFeatured: boolean;
+  preparationTime?: number;
+  order: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -213,37 +233,54 @@ export interface EventFormData {
 }
 
 export interface VenueFormData {
+  type: VenueType;
   name: BilingualText;
   slug: string;
   description: BilingualText;
-  capacity?: number;
-  images?: string[];
-  amenities?: string[];
+  image: string;
+  cuisine?: BilingualText;
+  operatingHours?: Record<string, { open: string; close: string; closed: boolean }>;
+  contactInfo?: {
+    phone?: string;
+    extension?: string;
+  };
+  order?: number;
   isActive?: boolean;
 }
 
 export interface MenuCategoryFormData {
+  venue: string;
   name: BilingualText;
-  slug: string;
   description?: BilingualText;
-  image?: string;
-  displayOrder?: number;
+  order?: number;
   isActive?: boolean;
 }
 
 export interface MenuItemFormData {
-  name: BilingualText;
-  slug: string;
-  description?: BilingualText;
   category: string;
-  price: number;
-  images?: string[];
-  allergens?: string[];
-  isVegetarian?: boolean;
-  isVegan?: boolean;
-  isGlutenFree?: boolean;
+  venue: string;
+  name: BilingualText;
+  description?: BilingualText;
+  price: {
+    usd: number;
+    syp: number;
+  };
+  image?: string;
+  ingredients?: {
+    en: string[];
+    ar: string[];
+  };
+  allergens?: {
+    en: string[];
+    ar: string[];
+  };
+  dietaryInfo?: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
+  calories?: number;
   isAvailable?: boolean;
-  displayOrder?: number;
+  isPopular?: boolean;
+  isFeatured?: boolean;
+  preparationTime?: number;
+  order?: number;
 }
 
 export interface UserFormData {
@@ -253,7 +290,7 @@ export interface UserFormData {
   lastName: string;
   phone?: string;
   role: 'admin' | 'staff';
-  assignedFacility?: string;
+  assignedFacilities?: string[];
   isActive?: boolean;
 }
 
@@ -270,3 +307,54 @@ export interface ChangePasswordFormData {
 
 // Locale Type
 export type Locale = 'en' | 'ar';
+
+// Daily Cash Income Types
+export interface DailyCashIncome {
+  _id: string;
+  facility: Facility | string;
+  date: string;
+  amount: {
+    usd: number;
+    syp: number;
+  };
+  submittedBy: User | string;
+  notes?: string;
+  isVerified: boolean;
+  verifiedBy?: User | string;
+  verifiedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DailyCashIncomeFormData {
+  facility: string;
+  date: string;
+  amount: {
+    usd: number;
+    syp: number;
+  };
+  notes?: string;
+}
+
+export interface CashIncomeSummary {
+  totalUsd: number;
+  totalSyp: number;
+  count: number;
+}
+
+export interface CashIncomeByFacility {
+  _id: string;
+  facilityName: BilingualText;
+  facilityType: FacilityType;
+  totalUsd: number;
+  totalSyp: number;
+  count: number;
+}
+
+export interface CashIncomeDashboard {
+  today: CashIncomeSummary;
+  yesterday: CashIncomeSummary;
+  last7Days: CashIncomeSummary;
+  last30Days: CashIncomeSummary;
+  todayByFacility: CashIncomeByFacility[];
+}

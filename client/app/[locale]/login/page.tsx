@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
@@ -22,19 +22,25 @@ export default function LoginPage() {
   const locale = useLocale();
 
   // Redirect if already logged in
-  if (user) {
-    router.push(`/${locale}/dashboard`);
-    return null;
-  }
+  useEffect(() => {
+    if (user) {
+      // Redirect based on role
+      const redirectPath = user.role === 'admin' ? `/${locale}/admin` : `/${locale}/dashboard`;
+      router.push(redirectPath);
+    }
+  }, [user, router, locale]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
 
     try {
-      await login({ email, password });
+      const result = await login({ email, password });
       toast.success(locale === 'ar' ? 'تم تسجيل الدخول بنجاح' : 'Login successful');
-      router.push(`/${locale}/dashboard`);
+
+      // Redirect based on role
+      const redirectPath = result.user.role === 'admin' ? `/${locale}/admin` : `/${locale}/dashboard`;
+      router.push(redirectPath);
     } catch (error: any) {
       const errorMessage = error.message || (locale === 'ar' ? 'فشل تسجيل الدخول' : 'Login failed');
       setError(errorMessage);

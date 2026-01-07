@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, use, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Search,
@@ -32,9 +32,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { ImageUpload } from '@/components/ui/ImageUpload';
-import { AdminPageWrapper } from '@/components/admin/AdminPageWrapper';
-import { AdminStatCard } from '@/components/admin/AdminStatCard';
-import { AdminCard } from '@/components/admin/AdminCard';
+import { AdminLayout, AdminPageWrapper, AdminStatCard, AdminCard } from '@/components/admin';
 import type { MenuCategory, MenuItem, MenuCategoryFormData, MenuItemFormData } from '@/types';
 import { toast } from 'sonner';
 
@@ -59,7 +57,8 @@ function CategoryFormModal({ isOpen, onClose, category, locale, onSuccess }: Cat
   const createMutation = useCreateMenuCategory();
   const updateMutation = useUpdateMenuCategory();
 
-  useState(() => {
+  // Update form data when category changes
+  useEffect(() => {
     if (category) {
       setFormData({
         name: category.name,
@@ -67,9 +66,19 @@ function CategoryFormModal({ isOpen, onClose, category, locale, onSuccess }: Cat
         description: category.description || { en: '', ar: '' },
         displayOrder: category.displayOrder,
         isActive: category.isActive,
+        image: category.image || '',
+      });
+    } else {
+      // Reset for new category
+      setFormData({
+        name: { en: '', ar: '' },
+        slug: '',
+        description: { en: '', ar: '' },
+        displayOrder: 0,
+        isActive: true,
       });
     }
-  });
+  }, [category]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -261,7 +270,7 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
     slug: '',
     description: { en: '', ar: '' },
     category: '',
-    price: 0,
+    price: { usd: 0, syp: 0 },
     allergens: [],
     isVegetarian: false,
     isVegan: false,
@@ -273,7 +282,8 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
   const createMutation = useCreateMenuItem();
   const updateMutation = useUpdateMenuItem();
 
-  useState(() => {
+  // Update form data when item changes
+  useEffect(() => {
     if (item) {
       setFormData({
         name: item.name,
@@ -287,9 +297,25 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
         isGlutenFree: item.isGlutenFree,
         isAvailable: item.isAvailable,
         displayOrder: item.displayOrder,
+        image: item.image || '',
+      });
+    } else {
+      // Reset for new item
+      setFormData({
+        name: { en: '', ar: '' },
+        slug: '',
+        description: { en: '', ar: '' },
+        category: '',
+        price: { usd: 0, syp: 0 },
+        allergens: [],
+        isVegetarian: false,
+        isVegan: false,
+        isGlutenFree: false,
+        isAvailable: true,
+        displayOrder: 0,
       });
     }
-  });
+  }, [item]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -441,32 +467,47 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
               description={locale === 'ar' ? 'قم بتحميل صورة الصنف' : 'Upload item image'}
             />
 
-            {/* Price & Display Order */}
+            {/* Prices */}
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-cream-50 mb-2">
-                  {locale === 'ar' ? 'السعر' : 'Price'}
+                  {locale === 'ar' ? 'السعر (دولار)' : 'Price (USD)'}
                 </label>
                 <input
                   type="number"
                   step="0.01"
-                  value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
+                  value={formData.price.usd}
+                  onChange={(e) => setFormData({ ...formData, price: { ...formData.price, usd: parseFloat(e.target.value) || 0 } })}
                   className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors"
                   required
                 />
               </div>
               <div>
                 <label className="block text-sm font-semibold text-cream-50 mb-2">
-                  {locale === 'ar' ? 'ترتيب العرض' : 'Display Order'}
+                  {locale === 'ar' ? 'السعر (ليرة سورية)' : 'Price (SYP)'}
                 </label>
                 <input
                   type="number"
-                  value={formData.displayOrder}
-                  onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })}
+                  step="1"
+                  value={formData.price.syp}
+                  onChange={(e) => setFormData({ ...formData, price: { ...formData.price, syp: parseFloat(e.target.value) || 0 } })}
                   className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors"
+                  required
                 />
               </div>
+            </div>
+
+            {/* Display Order */}
+            <div>
+              <label className="block text-sm font-semibold text-cream-50 mb-2">
+                {locale === 'ar' ? 'ترتيب العرض' : 'Display Order'}
+              </label>
+              <input
+                type="number"
+                value={formData.displayOrder}
+                onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })}
+                className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors"
+              />
             </div>
 
             {/* Dietary Flags */}
@@ -537,7 +578,8 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
   );
 }
 
-export default function MenusPage({ params: { locale } }: { params: { locale: string } }) {
+export default function MenusPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = use(params);
   const [activeTab, setActiveTab] = useState<'categories' | 'items'>('categories');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -635,18 +677,19 @@ export default function MenusPage({ params: { locale } }: { params: { locale: st
   };
 
   return (
-    <AdminPageWrapper
-      title={locale === 'ar' ? 'إدارة القوائم' : 'Menu Management'}
-      description={locale === 'ar' ? 'إدارة فئات القائمة والأصناف' : 'Manage menu categories and items'}
-      icon={<UtensilsCrossed className="w-7 h-7 text-white" />}
-    >
+    <AdminLayout>
+      <AdminPageWrapper
+        title={locale === 'ar' ? 'إدارة القوائم' : 'Menu Management'}
+        description={locale === 'ar' ? 'إدارة فئات القائمة والأصناف' : 'Manage menu categories and items'}
+        icon={<UtensilsCrossed className="w-7 h-7 text-white" />}
+      >
       <div className="max-w-7xl mx-auto">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <AdminStatCard
             title={locale === 'ar' ? 'إجمالي الفئات' : 'Total Categories'}
             value={stats.totalCategories}
-            icon={<FolderOpen className="w-6 h-6" />}
+            icon={FolderOpen}
             gradient="blue"
             delay={0.1}
           />
@@ -654,7 +697,7 @@ export default function MenusPage({ params: { locale } }: { params: { locale: st
           <AdminStatCard
             title={locale === 'ar' ? 'فئات نشطة' : 'Active Categories'}
             value={stats.activeCategories}
-            icon={<Eye className="w-6 h-6" />}
+            icon={Eye}
             gradient="green"
             delay={0.2}
           />
@@ -662,7 +705,7 @@ export default function MenusPage({ params: { locale } }: { params: { locale: st
           <AdminStatCard
             title={locale === 'ar' ? 'إجمالي الأصناف' : 'Total Items'}
             value={stats.totalItems}
-            icon={<UtensilsCrossed className="w-6 h-6" />}
+            icon={UtensilsCrossed}
             gradient="orange"
             delay={0.3}
           />
@@ -670,7 +713,7 @@ export default function MenusPage({ params: { locale } }: { params: { locale: st
           <AdminStatCard
             title={locale === 'ar' ? 'أصناف متاحة' : 'Available Items'}
             value={stats.availableItems}
-            icon={<Grid3x3 className="w-6 h-6" />}
+            icon={Grid3x3}
             gradient="purple"
             delay={0.4}
           />
@@ -877,17 +920,28 @@ export default function MenusPage({ params: { locale } }: { params: { locale: st
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-sm text-cream-200 mb-3">
-                    <DollarSign className="w-4 h-4" />
-                    <span className="font-bold text-cream-50">${item.price.toFixed(2)}</span>
-                    <span className="mx-2">•</span>
-                    <span className="text-xs">
+                  <div className="flex flex-col gap-2 mb-3">
+                    <div className="flex items-center gap-2 text-sm text-cream-200">
+                      <DollarSign className="w-4 h-4" />
+                      {item.price && typeof item.price === 'object' && item.price.usd !== undefined ? (
+                        <>
+                          <span className="font-bold text-cream-50">${item.price.usd.toFixed(2)}</span>
+                          <span className="mx-1">•</span>
+                          <span className="font-bold text-cream-50">{item.price.syp.toLocaleString()} ل.س</span>
+                        </>
+                      ) : (
+                        <span className="font-bold text-cream-50">
+                          {typeof item.price === 'number' ? `$${item.price.toFixed(2)}` : 'N/A'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-cream-200">
                       {typeof item.category === 'string'
                         ? item.category
                         : locale === 'ar'
                         ? item.category.name.ar
                         : item.category.name.en}
-                    </span>
+                    </div>
                   </div>
 
                   {/* Dietary Badges */}
@@ -989,6 +1043,7 @@ export default function MenusPage({ params: { locale } }: { params: { locale: st
         isLoading={deleteItemMutation.isPending}
         variant="danger"
       />
-    </AdminPageWrapper>
+      </AdminPageWrapper>
+    </AdminLayout>
   );
 }

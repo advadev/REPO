@@ -48,7 +48,7 @@ export function ProtectedRoute({
 
       // Check role if required
       if (requiredRole && user.role !== requiredRole) {
-        // If staff trying to access admin page, redirect to dashboard
+        // If staff trying to access admin page, redirect to their dashboard
         if (user.role === 'staff' && requiredRole === 'admin') {
           router.push(`/${locale}/dashboard`);
           return;

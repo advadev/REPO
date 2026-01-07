@@ -28,6 +28,19 @@ interface ApiError {
   };
 }
 
+/**
+ * Custom error class that includes error code
+ */
+class ApiErrorWithCode extends Error {
+  code: string;
+
+  constructor(message: string, code: string) {
+    super(message);
+    this.code = code;
+    this.name = 'ApiErrorWithCode';
+  }
+}
+
 class ApiClient {
   private baseURL: string;
 
@@ -76,7 +89,10 @@ class ApiClient {
           message: 'An error occurred',
         },
       }));
-      throw new Error(error.error.message || `HTTP ${response.status}`);
+      throw new ApiErrorWithCode(
+        error.error.message || `HTTP ${response.status}`,
+        error.error.code
+      );
     }
 
     const data: ApiResponse<T> = await response.json();
@@ -105,7 +121,10 @@ class ApiClient {
           message: 'An error occurred',
         },
       }));
-      throw new Error(error.error.message || `HTTP ${response.status}`);
+      throw new ApiErrorWithCode(
+        error.error.message || `HTTP ${response.status}`,
+        error.error.code
+      );
     }
 
     const data: ApiResponse<T> = await response.json();
@@ -134,7 +153,10 @@ class ApiClient {
           message: 'An error occurred',
         },
       }));
-      throw new Error(error.error.message || `HTTP ${response.status}`);
+      throw new ApiErrorWithCode(
+        error.error.message || `HTTP ${response.status}`,
+        error.error.code
+      );
     }
 
     const data: ApiResponse<T> = await response.json();
@@ -162,7 +184,10 @@ class ApiClient {
           message: 'An error occurred',
         },
       }));
-      throw new Error(error.error.message || `HTTP ${response.status}`);
+      throw new ApiErrorWithCode(
+        error.error.message || `HTTP ${response.status}`,
+        error.error.code
+      );
     }
 
     const data: ApiResponse<T> = await response.json();
@@ -197,7 +222,10 @@ class ApiClient {
           message: 'Image upload failed',
         },
       }));
-      throw new Error(error.error.message || 'Image upload failed');
+      throw new ApiErrorWithCode(
+        error.error.message || 'Image upload failed',
+        error.error.code
+      );
     }
 
     const data: ApiResponse<{
@@ -242,7 +270,10 @@ class ApiClient {
           message: 'Images upload failed',
         },
       }));
-      throw new Error(error.error.message || 'Images upload failed');
+      throw new ApiErrorWithCode(
+        error.error.message || 'Images upload failed',
+        error.error.code
+      );
     }
 
     const data: ApiResponse<

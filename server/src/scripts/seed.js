@@ -94,7 +94,7 @@ const seedDatabase = async () => {
       lastName: 'Hassan',
       phone: '+963 11 2222222',
       role: 'staff',
-      assignedFacility: padel._id,
+      assignedFacilities: [padel._id],
     });
     console.log(`✅ Padel staff created (assigned to ${padel.name.en})`);
 
@@ -105,7 +105,7 @@ const seedDatabase = async () => {
       lastName: 'Khalil',
       phone: '+963 11 3333333',
       role: 'staff',
-      assignedFacility: pool._id,
+      assignedFacilities: [pool._id],
     });
     console.log(`✅ Pool staff created (assigned to ${pool.name.en})`);
 

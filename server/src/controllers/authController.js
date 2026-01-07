@@ -88,9 +88,9 @@ const logout = asyncHandler(async (req, res, next) => {
  * @access  Private
  */
 const getMe = asyncHandler(async (req, res, next) => {
-  // Populate assignedFacility for staff
+  // Populate assignedFacilities for staff
   const user = await User.findById(req.user._id).populate(
-    'assignedFacility',
+    'assignedFacilities',
     'name type slug'
   );
 

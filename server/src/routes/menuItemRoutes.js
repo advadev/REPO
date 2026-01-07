@@ -14,9 +14,9 @@ const router = express.Router();
 router.get('/', getMenuItems);
 router.get('/:id', getMenuItem);
 
-// Protected routes - Admin only
-router.post('/', protect, authorize('admin'), createMenuItem);
-router.put('/:id', protect, authorize('admin'), updateMenuItem);
-router.delete('/:id', protect, authorize('admin'), deleteMenuItem);
+// Protected routes - Admin and Staff
+router.post('/', protect, authorize('admin', 'staff'), createMenuItem);
+router.put('/:id', protect, authorize('admin', 'staff'), updateMenuItem);
+router.delete('/:id', protect, authorize('admin', 'staff'), deleteMenuItem);
 
 module.exports = router;

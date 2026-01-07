@@ -3,9 +3,7 @@
 import { useMemo } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { useLocale } from 'next-intl';
-import { AdminPageWrapper } from '@/components/admin/AdminPageWrapper';
-import { AdminStatCard } from '@/components/admin/AdminStatCard';
-import { AdminCard } from '@/components/admin/AdminCard';
+import { AdminLayout, AdminPageWrapper, AdminStatCard, AdminCard } from '@/components/admin';
 import {
   LayoutDashboard,
   Building2,
@@ -189,15 +187,16 @@ function AdminContent() {
   ];
 
   return (
-    <AdminPageWrapper
-      title={locale === 'ar' ? 'لوحة التحكم' : 'Admin Dashboard'}
-      description={
-        locale === 'ar'
-          ? 'مرحباً في لوحة التحكم الخاصة بنادي العائلة الأمريكية'
-          : 'Welcome to the American Family Club admin panel'
-      }
-      icon={<LayoutDashboard className="w-7 h-7 text-white" />}
-    >
+    <AdminLayout>
+      <AdminPageWrapper
+        title={locale === 'ar' ? 'لوحة التحكم' : 'Admin Dashboard'}
+        description={
+          locale === 'ar'
+            ? 'مرحباً في لوحة التحكم الخاصة بنادي العائلة الأمريكية'
+            : 'Welcome to the American Family Club admin panel'
+        }
+        icon={<LayoutDashboard className="w-7 h-7 text-white" />}
+      >
       {/* Overview Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <AdminStatCard
@@ -349,6 +348,7 @@ function AdminContent() {
         </div>
       </AdminCard>
     </AdminPageWrapper>
+    </AdminLayout>
   );
 }
 

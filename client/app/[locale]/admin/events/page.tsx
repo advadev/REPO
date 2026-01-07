@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { useLocale } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -22,9 +22,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ImageUpload } from '@/components/ui/ImageUpload';
-import { AdminPageWrapper } from '@/components/admin/AdminPageWrapper';
-import { AdminStatCard } from '@/components/admin/AdminStatCard';
-import { AdminCard } from '@/components/admin/AdminCard';
+import { AdminLayout, AdminPageWrapper, AdminStatCard, AdminCard } from '@/components/admin';
 import { useEvents, useCreateEvent, useUpdateEvent, useDeleteEvent } from '@/hooks';
 import { Event, EventFormData } from '@/types';
 import { toast } from 'sonner';
@@ -112,11 +110,12 @@ function EventsAdminContent() {
   };
 
   return (
-    <AdminPageWrapper
-      title={locale === 'ar' ? 'إدارة الفعاليات' : 'Manage Events'}
-      description={locale === 'ar' ? 'إضافة، تعديل، وحذف الفعاليات' : 'Add, edit, and remove events'}
-      icon={<Calendar className="w-7 h-7 text-white" />}
-    >
+    <AdminLayout>
+      <AdminPageWrapper
+        title={locale === 'ar' ? 'إدارة الفعاليات' : 'Manage Events'}
+        description={locale === 'ar' ? 'إضافة، تعديل، وحذف الفعاليات' : 'Add, edit, and remove events'}
+        icon={<Calendar className="w-7 h-7 text-white" />}
+      >
       {/* Floating Add Button */}
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
@@ -346,7 +345,8 @@ function EventsAdminContent() {
         isLoading={deleteEvent.isPending}
         variant="danger"
       />
-    </AdminPageWrapper>
+      </AdminPageWrapper>
+    </AdminLayout>
   );
 }
 
@@ -369,19 +369,55 @@ function EventFormModal({
   const updateEvent = useUpdateEvent();
 
   const [formData, setFormData] = useState<EventFormData>({
-    title: event?.title || { en: '', ar: '' },
-    slug: event?.slug || '',
-    description: event?.description || { en: '', ar: '' },
-    category: event?.category || 'general',
-    startDate: event?.startDate || '',
-    endDate: event?.endDate || '',
-    venue: event?.venue || '',
-    location: event?.location || { en: '', ar: '' },
-    capacity: event?.capacity || 0,
-    price: event?.price || 0,
-    images: event?.images || [],
-    isActive: event?.isActive ?? true,
+    title: { en: '', ar: '' },
+    slug: '',
+    description: { en: '', ar: '' },
+    category: 'general',
+    startDate: '',
+    endDate: '',
+    venue: '',
+    location: { en: '', ar: '' },
+    capacity: 0,
+    price: 0,
+    images: [],
+    isActive: true,
   });
+
+  // Update form data when event changes
+  useEffect(() => {
+    if (event) {
+      setFormData({
+        title: event.title || { en: '', ar: '' },
+        slug: event.slug || '',
+        description: event.description || { en: '', ar: '' },
+        category: event.category || 'general',
+        startDate: event.startDate || '',
+        endDate: event.endDate || '',
+        venue: event.venue || '',
+        location: event.location || { en: '', ar: '' },
+        capacity: event.capacity || 0,
+        price: event.price || 0,
+        images: event.images || [],
+        isActive: event.isActive ?? true,
+      });
+    } else {
+      // Reset for new event
+      setFormData({
+        title: { en: '', ar: '' },
+        slug: '',
+        description: { en: '', ar: '' },
+        category: 'general',
+        startDate: '',
+        endDate: '',
+        venue: '',
+        location: { en: '', ar: '' },
+        capacity: 0,
+        price: 0,
+        images: [],
+        isActive: true,
+      });
+    }
+  }, [event]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

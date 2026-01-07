@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, use } from 'react';
 import { motion } from 'framer-motion';
 import {
   BarChart3,
@@ -30,13 +30,12 @@ import {
 import { Button } from '@/components/ui/Button';
 import { format, subDays, subMonths, isAfter, isBefore, startOfDay, endOfDay } from 'date-fns';
 import { toast } from 'sonner';
-import { AdminPageWrapper } from '@/components/admin/AdminPageWrapper';
-import { AdminStatCard } from '@/components/admin/AdminStatCard';
-import { AdminCard } from '@/components/admin/AdminCard';
+import { AdminLayout, AdminPageWrapper, AdminStatCard, AdminCard } from '@/components/admin';
 
 type DateRange = '7days' | '30days' | '3months' | '6months' | '1year' | 'all';
 
-export default function ReportsPage({ params: { locale } }: { params: { locale: string } }) {
+export default function ReportsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = use(params);
   const [dateRange, setDateRange] = useState<DateRange>('30days');
 
   // Fetch all data
@@ -249,11 +248,12 @@ export default function ReportsPage({ params: { locale } }: { params: { locale: 
   };
 
   return (
-    <AdminPageWrapper
-      title={locale === 'ar' ? 'التقارير والإحصائيات' : 'Reports & Analytics'}
-      description={locale === 'ar' ? 'نظرة شاملة على أداء النادي' : 'View comprehensive analytics and reports'}
-      icon={<BarChart3 className="w-7 h-7 text-white" />}
-    >
+    <AdminLayout>
+      <AdminPageWrapper
+        title={locale === 'ar' ? 'التقارير والإحصائيات' : 'Reports & Analytics'}
+        description={locale === 'ar' ? 'نظرة شاملة على أداء النادي' : 'View comprehensive analytics and reports'}
+        icon={<BarChart3 className="w-7 h-7 text-white" />}
+      >
       {/* Date Range Filter */}
       <AdminCard delay={0.1} className="mb-8">
         <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -556,6 +556,7 @@ export default function ReportsPage({ params: { locale } }: { params: { locale: 
           </div>
         </div>
       </AdminCard>
-    </AdminPageWrapper>
+      </AdminPageWrapper>
+    </AdminLayout>
   );
 }

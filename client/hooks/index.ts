@@ -23,3 +23,6 @@ export * from './useSubscriptions';
 
 // Users (Admin Management)
 export * from './useUsers';
+
+// Cash Income (Daily Revenue Tracking)
+export * from './useCashIncome';

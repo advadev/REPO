@@ -36,11 +36,11 @@ const UserSchema = new mongoose.Schema(
       enum: ['admin', 'staff'],
       default: 'staff',
     },
-    // For staff: which facility they manage
-    assignedFacility: {
+    // For staff: which facilities they manage (can be one or more)
+    assignedFacilities: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Facility',
-    },
+    }],
     avatar: {
       type: String, // Cloudinary URL
     },
@@ -60,7 +60,7 @@ const UserSchema = new mongoose.Schema(
 // Indexes
 UserSchema.index({ email: 1 });
 UserSchema.index({ role: 1 });
-UserSchema.index({ assignedFacility: 1 });
+UserSchema.index({ assignedFacilities: 1 });
 
 // Hash password before saving
 UserSchema.pre('save', async function (next) {
@@ -81,6 +81,23 @@ UserSchema.pre('save', async function (next) {
 // Method to compare passwords
 UserSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
+};
+
+// Method to check if user has access to a facility
+UserSchema.methods.hasAccessToFacility = function (facilityId) {
+  // Admins have access to all facilities
+  if (this.role === 'admin') {
+    return true;
+  }
+
+  // Staff: check if facility is in their assigned list
+  if (!this.assignedFacilities || this.assignedFacilities.length === 0) {
+    return false;
+  }
+
+  return this.assignedFacilities.some(
+    (id) => id.toString() === facilityId.toString()
+  );
 };
 
 // Virtual for full name

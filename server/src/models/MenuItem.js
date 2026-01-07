@@ -29,14 +29,16 @@ const MenuItemSchema = new mongoose.Schema(
       ar: String,
     },
     price: {
-      type: Number,
-      required: [true, 'Price is required'],
-      min: 0,
-    },
-    currency: {
-      type: String,
-      enum: ['USD', 'SYP'],
-      default: 'USD',
+      usd: {
+        type: Number,
+        required: [true, 'USD price is required'],
+        min: 0,
+      },
+      syp: {
+        type: Number,
+        required: [true, 'SYP price is required'],
+        min: 0,
+      },
     },
     image: {
       type: String, // Cloudinary URL
@@ -116,9 +118,20 @@ MenuItemSchema.methods.getLocalizedDescription = function (locale = 'en') {
 };
 
 // Method to format price
-MenuItemSchema.methods.getFormattedPrice = function () {
-  const symbol = this.currency === 'USD' ? '$' : 'ل.س';
-  return `${symbol}${this.price.toFixed(2)}`;
+MenuItemSchema.methods.getFormattedPrice = function (currency = 'usd') {
+  if (currency === 'usd') {
+    return `$${this.price.usd.toFixed(2)}`;
+  } else {
+    return `${this.price.syp.toLocaleString()} ل.س`;
+  }
+};
+
+// Method to get both prices formatted
+MenuItemSchema.methods.getBothPrices = function () {
+  return {
+    usd: `$${this.price.usd.toFixed(2)}`,
+    syp: `${this.price.syp.toLocaleString()} ل.س`,
+  };
 };
 
 // Ensure virtuals are included in JSON output

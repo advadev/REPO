@@ -68,13 +68,10 @@ const updateFacility = asyncHandler(async (req, res, next) => {
 
   // If user is staff, verify they're assigned to this facility
   if (req.user.role === 'staff') {
-    if (
-      !req.user.assignedFacility ||
-      req.user.assignedFacility.toString() !== facility._id.toString()
-    ) {
+    if (!req.user.hasAccessToFacility(facility._id)) {
       return next(
         new ErrorResponse(
-          'You can only update your assigned facility',
+          'You can only update facilities assigned to you',
           403,
           'FACILITY_ACCESS_DENIED'
         )

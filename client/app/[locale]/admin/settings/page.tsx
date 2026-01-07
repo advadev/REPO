@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, use } from 'react';
 import { motion } from 'framer-motion';
 import {
   Settings as SettingsIcon,
@@ -20,15 +20,15 @@ import {
   Clock,
   Info,
 } from 'lucide-react';
-import { AdminPageWrapper } from '@/components/admin/AdminPageWrapper';
-import { AdminCard } from '@/components/admin/AdminCard';
+import { AdminLayout, AdminPageWrapper, AdminCard } from '@/components/admin';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 
-export default function SettingsPage({ params: { locale } }: { params: { locale: string } }) {
+export default function SettingsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = use(params);
   const [activeTab, setActiveTab] = useState<'general' | 'contact' | 'social' | 'system'>('general');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -86,11 +86,12 @@ export default function SettingsPage({ params: { locale } }: { params: { locale:
   };
 
   return (
-    <AdminPageWrapper
-      title={locale === 'ar' ? 'الإعدادات' : 'Settings'}
-      description={locale === 'ar' ? 'إدارة إعدادات التطبيق والتكوين' : 'Manage application settings and configuration'}
-      icon={<SettingsIcon className="w-7 h-7 text-white" />}
-    >
+    <AdminLayout>
+      <AdminPageWrapper
+        title={locale === 'ar' ? 'الإعدادات' : 'Settings'}
+        description={locale === 'ar' ? 'إدارة إعدادات التطبيق والتكوين' : 'Manage application settings and configuration'}
+        icon={<SettingsIcon className="w-7 h-7 text-white" />}
+      >
       {/* Tabs */}
       <AdminCard delay={0.1} className="mb-8">
         <div className="flex gap-2 overflow-x-auto">
@@ -586,6 +587,7 @@ export default function SettingsPage({ params: { locale } }: { params: { locale:
           </AdminCard>
         </div>
       )}
-    </AdminPageWrapper>
+      </AdminPageWrapper>
+    </AdminLayout>
   );
 }
