@@ -20,7 +20,7 @@ export const authService = {
     const data = await api.post<AuthResponse>('/auth/login', credentials);
 
     // Store access token in localStorage
-    if (data.accessToken) {
+    if (data?.accessToken) {
       localStorage.setItem('accessToken', data.accessToken);
     }
 

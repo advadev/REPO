@@ -18,6 +18,7 @@ const subscriptionRoutes = require('./routes/subscriptionRoutes');
 const userRoutes = require('./routes/userRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const cashIncomeRoutes = require('./routes/cashIncomeRoutes');
+const articleRoutes = require('./routes/articleRoutes');
 
 // Initialize Express app
 const app = express();
@@ -72,6 +73,7 @@ app.use('/api/v1/menu-items', menuItemRoutes);
 app.use('/api/v1/inquiries', inquiryRoutes);
 app.use('/api/v1/subscriptions', subscriptionRoutes);
 app.use('/api/v1/cash-income', cashIncomeRoutes);
+app.use('/api/v1/articles', articleRoutes);
 
 // 404 Handler - Must be after all other routes
 app.use(notFound);

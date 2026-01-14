@@ -50,7 +50,10 @@ export interface Facility {
   images: string[];
   thumbnail?: string;
   operatingHours?: any;
-  amenities?: any;
+  amenities?: {
+    en: string[];
+    ar: string[];
+  };
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -70,14 +73,25 @@ export interface Event {
   title: BilingualText;
   slug: string;
   description: BilingualText;
+  image: string;
   category: EventCategory;
   startDate: string;
   endDate: string;
-  venue?: Venue | string;
-  images: string[];
+  location: BilingualText;
+  facility?: Facility | string;
   capacity?: number;
-  registrationDeadline?: string;
-  price?: BilingualText;
+  ageRestriction?: {
+    min?: number;
+    max?: number;
+  };
+  requirements?: BilingualText & { en: string[]; ar: string[] };
+  status: 'draft' | 'upcoming' | 'ongoing' | 'past' | 'cancelled';
+  organizer?: {
+    name?: string;
+    contact?: string;
+  };
+  tags?: string[];
+  isFeatured: boolean;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -213,7 +227,10 @@ export interface FacilityFormData {
   images?: string[];
   thumbnail?: string;
   operatingHours?: any;
-  amenities?: any;
+  amenities?: {
+    en: string[];
+    ar: string[];
+  };
   isActive?: boolean;
 }
 
@@ -221,14 +238,28 @@ export interface EventFormData {
   title: BilingualText;
   slug: string;
   description: BilingualText;
+  image: string;
   category: EventCategory;
   startDate: string;
   endDate: string;
-  venue?: string;
-  images?: string[];
+  location: BilingualText;
+  facility?: string;
   capacity?: number;
-  registrationDeadline?: string;
-  price?: BilingualText;
+  ageRestriction?: {
+    min?: number;
+    max?: number;
+  };
+  requirements?: {
+    en: string[];
+    ar: string[];
+  };
+  status?: 'draft' | 'upcoming' | 'ongoing' | 'past' | 'cancelled';
+  organizer?: {
+    name?: string;
+    contact?: string;
+  };
+  tags?: string[];
+  isFeatured?: boolean;
   isActive?: boolean;
 }
 

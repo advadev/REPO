@@ -11,7 +11,7 @@ export const subscriptionService = {
    * Subscribe to newsletter (public)
    */
   async subscribe(data: SubscriptionFormData): Promise<Subscription> {
-    return api.post<Subscription>('/subscriptions/subscribe', data);
+    return api.post<Subscription>('/subscriptions', data);
   },
 
   /**

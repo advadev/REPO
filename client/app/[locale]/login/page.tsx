@@ -35,12 +35,9 @@ export default function LoginPage() {
     setError('');
 
     try {
-      const result = await login({ email, password });
+      await login({ email, password });
       toast.success(locale === 'ar' ? 'تم تسجيل الدخول بنجاح' : 'Login successful');
-
-      // Redirect based on role
-      const redirectPath = result.user.role === 'admin' ? `/${locale}/admin` : `/${locale}/dashboard`;
-      router.push(redirectPath);
+      // Redirect will happen automatically via useEffect when user is set
     } catch (error: any) {
       const errorMessage = error.message || (locale === 'ar' ? 'فشل تسجيل الدخول' : 'Login failed');
       setError(errorMessage);

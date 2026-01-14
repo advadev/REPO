@@ -103,7 +103,7 @@ export function Header() {
                 American Family Club
               </span>
               <span className="text-xs text-sage-300 tracking-wider font-medium uppercase">
-                Heritage Since 1876
+                Aleppo's Premier Family Club
               </span>
             </div>
           </Link>
@@ -145,14 +145,20 @@ export function Header() {
                   href="https://www.instagram.com/americanfamilyclub/"
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="group relative"
                 >
                   <Button
                     size="sm"
                     variant="primary"
-                    className="flex items-center gap-2 shadow-lg hover:shadow-xl transition-all hover:scale-105"
+                    className="relative flex items-center gap-2 bg-gradient-to-r from-forest-700 via-forest-600 to-forest-700 hover:from-forest-800 hover:via-forest-700 hover:to-forest-800 shadow-lg hover:shadow-2xl hover:shadow-forest-500/50 transition-all hover:scale-105 overflow-hidden"
                   >
-                    <Instagram className="w-4 h-4" />
-                    {locale === 'ar' ? 'احجز الآن' : 'Book Now'}
+                    {/* Shine effect */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000" />
+
+                    <Instagram className="w-4 h-4 relative z-10" />
+                    <span className="relative z-10 font-bold">
+                      {locale === 'ar' ? 'احجز عبر Instagram' : 'Book via Instagram'}
+                    </span>
                   </Button>
                 </a>
               </>
@@ -250,24 +256,41 @@ export function Header() {
             <LanguageSwitcher />
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className={cn(
-              'md:hidden p-2 rounded-lg transition-colors',
-              isScrolled
-                ? 'text-cream-50 hover:bg-white/10'
-                : 'text-white hover:bg-white/10'
-            )}
-            aria-label="Toggle mobile menu"
-            aria-expanded={isMobileMenuOpen}
-          >
-            {isMobileMenuOpen ? (
-              <X className="w-6 h-6" />
-            ) : (
-              <Menu className="w-6 h-6" />
-            )}
-          </button>
+          {/* Mobile: Language Toggle + Menu Button */}
+          <div className="md:hidden flex items-center gap-3">
+            {/* One-Tap Language Switcher - Clear Text */}
+            <Link
+              href={pathname.replace(`/${locale}`, locale === 'en' ? '/ar' : '/en')}
+              className={cn(
+                'px-5 py-2.5 rounded-xl font-bold text-base transition-all shadow-lg border-2',
+                isScrolled
+                  ? 'bg-sage-500 hover:bg-sage-600 text-white border-sage-400'
+                  : 'bg-sage-500/90 hover:bg-sage-600 text-white border-sage-400/50'
+              )}
+              aria-label={locale === 'en' ? 'Switch to Arabic' : 'Switch to English'}
+            >
+              {locale === 'en' ? 'عربي' : 'English'}
+            </Link>
+
+            {/* Menu Button */}
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className={cn(
+                'p-2.5 rounded-xl transition-colors border-2',
+                isScrolled
+                  ? 'text-cream-50 hover:bg-white/10 border-white/20'
+                  : 'text-white hover:bg-white/10 border-white/20'
+              )}
+              aria-label="Toggle mobile menu"
+              aria-expanded={isMobileMenuOpen}
+            >
+              {isMobileMenuOpen ? (
+                <X className="w-6 h-6" />
+              ) : (
+                <Menu className="w-6 h-6" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -385,22 +408,28 @@ export function Header() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="block mt-4"
+                    className="block mt-4 group"
                   >
                     <Button
                       size="md"
                       variant="primary"
-                      className="w-full flex items-center justify-center gap-2"
+                      className="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-forest-700 via-forest-600 to-forest-700 hover:from-forest-800 hover:via-forest-700 hover:to-forest-800 shadow-xl hover:shadow-2xl hover:shadow-forest-500/30 relative overflow-hidden"
                     >
-                      <Instagram className="w-5 h-5" />
-                      {locale === 'ar' ? 'احجز الآن' : 'Book Now'}
+                      {/* Animated gradient background */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000" />
+
+                      <Instagram className="w-5 h-5 relative z-10 animate-pulse" />
+                      <div className="relative z-10">
+                        <div className="font-bold">
+                          {locale === 'ar' ? 'احجز عبر Instagram' : 'Book via Instagram'}
+                        </div>
+                        <div className="text-xs opacity-90">
+                          {locale === 'ar' ? 'تواصل معنا مباشرة' : 'Direct Message Us'}
+                        </div>
+                      </div>
                     </Button>
                   </a>
                 )}
-
-                <div className="pt-4 border-b border-white/10 pb-4">
-                  <LanguageSwitcher />
-                </div>
 
                 {/* Social Media Links */}
                 <div className="pt-6">

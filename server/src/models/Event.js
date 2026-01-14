@@ -64,26 +64,7 @@ const EventSchema = new mongoose.Schema(
     },
     capacity: {
       type: Number,
-      required: [true, 'Event capacity is required'],
       min: 1,
-    },
-    registeredCount: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-    price: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-    currency: {
-      type: String,
-      enum: ['USD', 'SYP'],
-      default: 'USD',
-    },
-    registrationDeadline: {
-      type: Date,
     },
     ageRestriction: {
       min: {
@@ -110,12 +91,6 @@ const EventSchema = new mongoose.Schema(
       enum: ['draft', 'upcoming', 'ongoing', 'past', 'cancelled'],
       default: 'draft',
     },
-    registrants: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
-      },
-    ],
     organizer: {
       name: String,
       contact: String,
@@ -171,25 +146,6 @@ EventSchema.pre('save', function (next) {
   }
 
   next();
-});
-
-// Method to check if event is full
-EventSchema.methods.isFull = function () {
-  return this.registeredCount >= this.capacity;
-};
-
-// Method to check if registration is open
-EventSchema.methods.isRegistrationOpen = function () {
-  const now = new Date();
-  const deadlinePassed = this.registrationDeadline && this.registrationDeadline < now;
-  const eventPassed = this.startDate < now;
-
-  return !this.isFull() && !deadlinePassed && !eventPassed && this.status === 'upcoming';
-};
-
-// Virtual for remaining spots
-EventSchema.virtual('remainingSpots').get(function () {
-  return this.capacity - this.registeredCount;
 });
 
 // Method to get localized title

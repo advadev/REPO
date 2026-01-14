@@ -4,7 +4,8 @@
       "Bash(npm install:*)",
       "Bash(npx tailwindcss:*)",
       "Bash(curl:*)",
-      "Bash(bash test-events.sh:*)"
+      "Bash(bash test-events.sh:*)",
+      "Bash(node test-cloudinary.js)"
     ],
     "deny": [],
     "ask": []

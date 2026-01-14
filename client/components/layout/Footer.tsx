@@ -184,10 +184,10 @@ export function Footer() {
             {/* Heritage Badge */}
             <div className="inline-flex items-center gap-3 px-4 py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl">
               <div className="w-12 h-12 bg-gradient-to-r from-sage-500 to-forest-500 rounded-full flex items-center justify-center">
-                <span className="text-white font-bold text-lg">Est.</span>
+                <span className="text-white font-bold text-lg">AFC</span>
               </div>
               <div>
-                <p className="text-2xl font-bold text-sage-300">1876</p>
+                <p className="text-2xl font-bold text-sage-300">Premium</p>
                 <p className="text-xs text-cream-400">{t('heritage')}</p>
               </div>
             </div>

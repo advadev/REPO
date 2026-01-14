@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { AuthProvider } from '@/lib/contexts/AuthContext';
 import { ConditionalLayout } from '@/components/layout/ConditionalLayout';
+import { FloatingActions } from '@/components/mobile/FloatingActions';
 import { Toaster } from 'sonner';
 import '../globals.css';
 
@@ -104,6 +105,7 @@ export default async function RootLayout({
           <QueryProvider>
             <AuthProvider>
               <ConditionalLayout>{children}</ConditionalLayout>
+              <FloatingActions />
               <Toaster position="top-right" richColors />
             </AuthProvider>
           </QueryProvider>

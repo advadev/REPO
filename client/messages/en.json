@@ -28,8 +28,8 @@
   "home": {
     "hero": {
       "title": "Welcome to American Family Club",
-      "subtitle": "Est. 1876 - A Legacy of Excellence",
-      "description": "Experience luxury, heritage, and world-class amenities in the heart of Aleppo",
+      "subtitle": "Aleppo's Premier Family Club",
+      "description": "Experience luxury and world-class amenities in the heart of Aleppo",
       "cta": "Explore Facilities",
       "secondaryCta": "View Menu"
     },
@@ -55,11 +55,11 @@
     },
     "heritage": {
       "label": "Our Heritage",
-      "title": "A Legacy of Excellence Since 1876",
-      "description": "For nearly 150 years, American Family Club has been the premier destination for families in Aleppo. Our rich heritage combines traditional hospitality with modern amenities, creating an unparalleled experience for generations of members.",
+      "title": "Aleppo's Premier Family Destination",
+      "description": "American Family Club has been the premier destination for families in Aleppo. Our rich heritage combines traditional hospitality with modern amenities, creating an unparalleled experience for generations of members.",
       "founded": {
-        "title": "Est. 1876",
-        "description": "Nearly 150 years of tradition"
+        "title": "Established",
+        "description": "Years of tradition"
       },
       "members": {
         "title": "5,000+ Members",
@@ -71,15 +71,15 @@
       },
       "legacy": {
         "title": "Heritage Club",
-        "description": "Aleppo's finest since 1876"
+        "description": "Aleppo's finest destination"
       }
     },
     "stats": {
       "title": "The Numbers Speak for Themselves",
-      "subtitle": "A legacy of excellence measured in decades of service and thousands of happy families",
+      "subtitle": "Excellence measured in service and thousands of happy families",
       "years": {
         "label": "Years of Excellence",
-        "description": "Since 1876"
+        "description": "Serving Aleppo"
       },
       "members": {
         "label": "Active Members",
@@ -205,6 +205,27 @@
     "badge": "Get in Touch",
     "title": "Contact Us",
     "subtitle": "We'd love to hear from you. Send us a message and we'll respond as soon as possible.",
+    "why": {
+      "badge": "Why Reach Out",
+      "title": "How Can We Help You Today?",
+      "subtitle": "Whether you're interested in membership, events, or just want to say hello, we're here for you.",
+      "membership": {
+        "title": "Membership Inquiries",
+        "desc": "Learn about exclusive membership benefits and join our premium community"
+      },
+      "hours": {
+        "title": "Facility Hours",
+        "desc": "Get information about our operating hours and facility availability"
+      },
+      "support": {
+        "title": "Member Support",
+        "desc": "Our dedicated team is ready to assist with any questions or concerns"
+      },
+      "events": {
+        "title": "Events & Bookings",
+        "desc": "Reserve spaces for your special occasions and corporate events"
+      }
+    },
     "form": {
       "badge": "Send a Message",
       "title": "Let's Talk",
@@ -242,6 +263,10 @@
       "followUs": "Join",
       "followers": "members"
     },
+    "trust": {
+      "title": "Your Privacy Matters",
+      "description": "We respect your privacy and handle all inquiries with complete confidentiality. Your information is secure with us."
+    },
     "map": {
       "badge": "Our Location",
       "title": "Visit Us",
@@ -252,9 +277,9 @@
     }
   },
   "footer": {
-    "tagline": "Heritage Since 1876",
-    "description": "Since 1876, American Family Club has been Aleppo's premier destination for families, offering world-class facilities and unforgettable experiences.",
-    "heritage": "Years of Legacy",
+    "tagline": "Aleppo's Premier Family Club",
+    "description": "American Family Club has been Aleppo's premier destination for families, offering world-class facilities and unforgettable experiences.",
+    "heritage": "Years of Excellence",
     "quickLinks": "Quick Links",
     "contactTitle": "Contact Us",
     "address": "American Family Club, Aleppo, Syria",

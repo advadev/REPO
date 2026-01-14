@@ -87,8 +87,8 @@ export function HeritageSection() {
               />
               {/* Overlay Badge */}
               <div className="absolute top-8 left-8 bg-forest-800/90 backdrop-blur-sm text-cream-50 px-6 py-4 rounded-xl border-2 border-cream-200/30">
-                <p className="text-sm font-medium mb-1">Established</p>
-                <p className="text-4xl font-display font-bold">1876</p>
+                <p className="text-sm font-medium mb-1">Premium</p>
+                <p className="text-4xl font-display font-bold">AFC</p>
               </div>
             </div>
           </motion.div>

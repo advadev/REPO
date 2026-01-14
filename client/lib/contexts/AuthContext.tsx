@@ -53,6 +53,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const response = await authService.login(credentials);
       setUser(response.user);
+    } catch (error) {
+      console.error('Login error:', error);
+      throw error; // Re-throw to handle in login page
     } finally {
       setLoading(false);
     }

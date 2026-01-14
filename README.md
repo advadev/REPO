@@ -1,6 +1,6 @@
-# American Family Club - Premium Heritage Club Website
+# American Family Club - Premium Family Club Website
 
-> Est. 1876 - A Legacy of Excellence in Aleppo, Syria
+> Aleppo's Premier Family Club
 
 ## Project Overview
 

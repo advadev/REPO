@@ -22,6 +22,7 @@ import {
   X,
   User,
   DollarSign,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '@/lib/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -66,6 +67,12 @@ const allNavItems: NavItem[] = [
     label: { en: 'Menus', ar: 'القوائم' },
     href: '/admin/menus',
     icon: UtensilsCrossed,
+    adminOnly: true,
+  },
+  {
+    label: { en: 'Articles', ar: 'المقالات' },
+    href: '/admin/articles',
+    icon: BookOpen,
     adminOnly: true,
   },
   {

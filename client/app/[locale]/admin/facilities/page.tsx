@@ -330,9 +330,10 @@ function FacilityFormModal({
     slug: '',
     description: { en: '', ar: '' },
     images: [],
+    thumbnail: '',
     pricing: { en: '', ar: '' },
     operatingHours: {},
-    amenities: {},
+    amenities: { en: [], ar: [] },
     isActive: true,
   });
 
@@ -345,9 +346,10 @@ function FacilityFormModal({
         slug: facility.slug || '',
         description: facility.description || { en: '', ar: '' },
         images: facility.images || [],
+        thumbnail: facility.thumbnail || '',
         pricing: facility.pricing || { en: '', ar: '' },
         operatingHours: facility.operatingHours || {},
-        amenities: facility.amenities || {},
+        amenities: facility.amenities || { en: [], ar: [] },
         isActive: facility.isActive ?? true,
       });
     } else {
@@ -358,9 +360,10 @@ function FacilityFormModal({
         slug: '',
         description: { en: '', ar: '' },
         images: [],
+        thumbnail: '',
         pricing: { en: '', ar: '' },
         operatingHours: {},
-        amenities: {},
+        amenities: { en: [], ar: [] },
         isActive: true,
       });
     }
@@ -534,16 +537,429 @@ function FacilityFormModal({
                     </div>
                   </div>
 
-                  {/* Image Upload */}
-                  <ImageUpload
-                    value={formData.images || []}
-                    onChange={(value) => setFormData({ ...formData, images: Array.isArray(value) ? value : [value] })}
-                    multiple
-                    maxFiles={5}
-                    folder="facilities"
-                    label={locale === 'ar' ? 'الصور' : 'Images'}
-                    description={locale === 'ar' ? 'قم بتحميل صور المرفق (حتى 5 صور)' : 'Upload facility images (up to 5 images)'}
-                  />
+                  {/* Image Upload & Management */}
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-cream-50 mb-2">
+                        {locale === 'ar' ? 'الصور' : 'Images'} *
+                      </label>
+                      <p className="text-sm text-cream-300 mb-3">
+                        {locale === 'ar'
+                          ? 'قم بتحميل صور المرفق. انقر على صورة لجعلها الصورة الرئيسية (Thumbnail).'
+                          : 'Upload facility images. Click on an image to set it as the main thumbnail.'}
+                      </p>
+                    </div>
+
+                    {/* Upload Button */}
+                    {formData.images.length < 5 && (
+                      <ImageUpload
+                        value={formData.images || []}
+                        onChange={(value) => {
+                          const newImages = Array.isArray(value) ? value : [value];
+                          setFormData({
+                            ...formData,
+                            images: newImages,
+                            // Set first image as thumbnail if no thumbnail set
+                            thumbnail: formData.thumbnail || newImages[0] || ''
+                          });
+                        }}
+                        multiple
+                        maxFiles={5}
+                        folder="facilities"
+                        description={locale === 'ar' ? `${formData.images.length} / 5 صور` : `${formData.images.length} / 5 images`}
+                      />
+                    )}
+
+                    {/* Image Grid with Thumbnail Selection */}
+                    {formData.images.length > 0 && (
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {formData.images.map((imageUrl, index) => {
+                          const isThumbnail = formData.thumbnail === imageUrl;
+
+                          return (
+                            <div
+                              key={index}
+                              className={cn(
+                                'relative group rounded-2xl overflow-hidden bg-forest-800/50 aspect-square cursor-pointer transition-all',
+                                isThumbnail
+                                  ? 'ring-4 ring-sage-500 shadow-xl shadow-sage-500/30'
+                                  : 'hover:ring-2 hover:ring-cream-200/30'
+                              )}
+                              onClick={() => setFormData({ ...formData, thumbnail: imageUrl })}
+                            >
+                              <Image
+                                src={imageUrl}
+                                alt={`Image ${index + 1}`}
+                                fill
+                                className="object-cover"
+                              />
+
+                              {/* Thumbnail Badge */}
+                              {isThumbnail && (
+                                <div className="absolute top-2 left-2 px-3 py-1.5 bg-sage-600 text-white text-xs font-bold rounded-lg shadow-lg flex items-center gap-1.5">
+                                  <Check className="w-3 h-3" />
+                                  {locale === 'ar' ? 'صورة رئيسية' : 'Thumbnail'}
+                                </div>
+                              )}
+
+                              {/* Image Number */}
+                              <div className="absolute top-2 right-2 w-7 h-7 bg-black/60 backdrop-blur-sm rounded-lg flex items-center justify-center">
+                                <span className="text-xs text-white font-bold">{index + 1}</span>
+                              </div>
+
+                              {/* Delete Button */}
+                              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-colors flex items-center justify-center">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    const newImages = formData.images.filter((_, i) => i !== index);
+                                    setFormData({
+                                      ...formData,
+                                      images: newImages,
+                                      // Reset thumbnail if deleted image was thumbnail
+                                      thumbnail: formData.thumbnail === imageUrl ? (newImages[0] || '') : formData.thumbnail
+                                    });
+                                  }}
+                                  className="opacity-0 group-hover:opacity-100 transition-opacity p-2 bg-red-600 hover:bg-red-700 rounded-xl"
+                                  title={locale === 'ar' ? 'حذف' : 'Delete'}
+                                >
+                                  <X className="w-5 h-5 text-white" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Helper Text */}
+                    {formData.images.length > 0 && !formData.thumbnail && (
+                      <p className="text-sm text-yellow-400 flex items-center gap-2">
+                        <ImageIcon className="w-4 h-4" />
+                        {locale === 'ar'
+                          ? 'اختر صورة رئيسية بالنقر عليها'
+                          : 'Select a thumbnail by clicking on an image'}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Amenities */}
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-cream-50 mb-2">
+                        {locale === 'ar' ? 'المرافق والخدمات' : 'Amenities & Services'}
+                      </label>
+                      <p className="text-sm text-cream-300 mb-3">
+                        {locale === 'ar'
+                          ? 'اكتب ميزة واضغط Enter أو الفاصلة لإضافتها'
+                          : 'Type an amenity and press Enter or comma to add'}
+                      </p>
+                    </div>
+
+                    {/* English Amenities */}
+                    <div>
+                      <label className="block text-xs font-semibold text-cream-200 mb-2">
+                        {locale === 'ar' ? 'المرافق (English)' : 'Amenities (English)'}
+                      </label>
+
+                      {/* Tags Display */}
+                      {formData.amenities?.en && formData.amenities.en.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-2">
+                          {formData.amenities.en.map((amenity: string, index: number) => (
+                            <span
+                              key={index}
+                              className="inline-flex items-center gap-2 px-3 py-1.5 bg-sage-600/20 border border-sage-500/30 text-cream-50 text-sm rounded-lg"
+                            >
+                              {amenity}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const newAmenities = formData.amenities.en.filter((_: string, i: number) => i !== index);
+                                  setFormData({
+                                    ...formData,
+                                    amenities: { ...formData.amenities, en: newAmenities }
+                                  });
+                                }}
+                                className="hover:text-red-400 transition-colors"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Input */}
+                      <input
+                        type="text"
+                        placeholder="WiFi, Air Conditioning, Parking..."
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ',') {
+                            e.preventDefault();
+                            const value = e.currentTarget.value.trim().replace(/,$/g, '');
+                            if (value) {
+                              const currentAmenities = formData.amenities?.en || [];
+                              setFormData({
+                                ...formData,
+                                amenities: {
+                                  ...formData.amenities,
+                                  en: [...currentAmenities, value]
+                                }
+                              });
+                              e.currentTarget.value = '';
+                            }
+                          }
+                        }}
+                        className="w-full px-4 py-3 bg-forest-800/50 border border-cream-200/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 placeholder:text-cream-400"
+                      />
+                    </div>
+
+                    {/* Arabic Amenities */}
+                    <div>
+                      <label className="block text-xs font-semibold text-cream-200 mb-2">
+                        {locale === 'ar' ? 'المرافق (عربي)' : 'Amenities (Arabic)'}
+                      </label>
+
+                      {/* Tags Display */}
+                      {formData.amenities?.ar && formData.amenities.ar.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-2">
+                          {formData.amenities.ar.map((amenity: string, index: number) => (
+                            <span
+                              key={index}
+                              className="inline-flex items-center gap-2 px-3 py-1.5 bg-sage-600/20 border border-sage-500/30 text-cream-50 text-sm rounded-lg"
+                              dir="rtl"
+                            >
+                              {amenity}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const newAmenities = formData.amenities.ar.filter((_: string, i: number) => i !== index);
+                                  setFormData({
+                                    ...formData,
+                                    amenities: { ...formData.amenities, ar: newAmenities }
+                                  });
+                                }}
+                                className="hover:text-red-400 transition-colors"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Input */}
+                      <input
+                        type="text"
+                        placeholder="واي فاي، تكييف هواء، موقف سيارات..."
+                        dir="rtl"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ',') {
+                            e.preventDefault();
+                            const value = e.currentTarget.value.trim().replace(/،$/g, '').replace(/,$/g, '');
+                            if (value) {
+                              const currentAmenities = formData.amenities?.ar || [];
+                              setFormData({
+                                ...formData,
+                                amenities: {
+                                  ...formData.amenities,
+                                  ar: [...currentAmenities, value]
+                                }
+                              });
+                              e.currentTarget.value = '';
+                            }
+                          }
+                        }}
+                        className="w-full px-4 py-3 bg-forest-800/50 border border-cream-200/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 placeholder:text-cream-400"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Operating Hours */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Clock className="w-5 h-5 text-sage-400" />
+                      <h3 className="text-lg font-semibold text-cream-50">
+                        {locale === 'ar' ? 'ساعات العمل' : 'Operating Hours'}
+                      </h3>
+                    </div>
+
+                    {/* Quick Set All Days */}
+                    <div className="p-4 bg-sage-900/20 border border-sage-500/30 rounded-xl space-y-3">
+                      <p className="text-sm font-semibold text-sage-300 mb-3">
+                        {locale === 'ar' ? 'تطبيق على جميع الأيام' : 'Apply to All Days'}
+                      </p>
+
+                      <div className="grid grid-cols-12 gap-3 items-center">
+                        {/* Open Time */}
+                        <div className="col-span-5 md:col-span-4">
+                          <input
+                            type="time"
+                            id="quick-open"
+                            defaultValue="09:00"
+                            className="w-full px-3 py-2 bg-forest-800/50 border border-cream-200/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 text-sm"
+                          />
+                        </div>
+
+                        {/* Separator */}
+                        <div className="col-span-2 md:col-span-1 text-center">
+                          <span className="text-cream-400 text-sm">-</span>
+                        </div>
+
+                        {/* Close Time */}
+                        <div className="col-span-5 md:col-span-4">
+                          <input
+                            type="time"
+                            id="quick-close"
+                            defaultValue="22:00"
+                            className="w-full px-3 py-2 bg-forest-800/50 border border-cream-200/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 text-sm"
+                          />
+                        </div>
+
+                        {/* Apply Button */}
+                        <div className="col-span-12 md:col-span-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const openInput = document.getElementById('quick-open') as HTMLInputElement;
+                              const closeInput = document.getElementById('quick-close') as HTMLInputElement;
+                              const openTime = openInput.value || '09:00';
+                              const closeTime = closeInput.value || '22:00';
+
+                              const newHours: any = {};
+                              ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].forEach(day => {
+                                newHours[day] = { open: openTime, close: closeTime, closed: false };
+                              });
+
+                              setFormData({ ...formData, operatingHours: newHours });
+                            }}
+                            className="w-full px-3 py-2 bg-gradient-to-r from-sage-600 to-sage-700 hover:from-sage-700 hover:to-sage-800 text-white text-sm font-semibold rounded-lg transition-all shadow-lg hover:shadow-xl"
+                          >
+                            {locale === 'ar' ? 'تطبيق' : 'Apply'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Quick Presets */}
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-sage-500/20">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newHours: any = {};
+                            ['monday', 'tuesday', 'wednesday', 'thursday', 'saturday', 'sunday'].forEach(day => {
+                              newHours[day] = { open: '09:00', close: '22:00', closed: false };
+                            });
+                            newHours['friday'] = { open: '09:00', close: '22:00', closed: true };
+                            setFormData({ ...formData, operatingHours: newHours });
+                          }}
+                          className="px-3 py-1.5 bg-forest-700/50 hover:bg-forest-600/50 text-cream-200 text-xs font-medium rounded-lg transition-all"
+                        >
+                          {locale === 'ar' ? 'إغلاق الجمعة' : 'Close Friday'}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newHours: any = {};
+                            ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].forEach(day => {
+                              newHours[day] = { open: '00:00', close: '23:59', closed: false };
+                            });
+                            setFormData({ ...formData, operatingHours: newHours });
+                          }}
+                          className="px-3 py-1.5 bg-forest-700/50 hover:bg-forest-600/50 text-cream-200 text-xs font-medium rounded-lg transition-all"
+                        >
+                          {locale === 'ar' ? '24/7' : '24/7'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => {
+                        const dayLabels: Record<string, { en: string; ar: string }> = {
+                          monday: { en: 'Monday', ar: 'الاثنين' },
+                          tuesday: { en: 'Tuesday', ar: 'الثلاثاء' },
+                          wednesday: { en: 'Wednesday', ar: 'الأربعاء' },
+                          thursday: { en: 'Thursday', ar: 'الخميس' },
+                          friday: { en: 'Friday', ar: 'الجمعة' },
+                          saturday: { en: 'Saturday', ar: 'السبت' },
+                          sunday: { en: 'Sunday', ar: 'الأحد' },
+                        };
+
+                        const dayData = formData.operatingHours[day] || { open: '09:00', close: '22:00', closed: false };
+
+                        return (
+                          <div key={day} className="grid grid-cols-12 gap-3 items-center p-3 bg-forest-800/30 rounded-xl border border-cream-200/10">
+                            {/* Day Name */}
+                            <div className="col-span-12 md:col-span-3">
+                              <span className="text-sm font-semibold text-cream-50">
+                                {dayLabels[day][locale as 'en' | 'ar']}
+                              </span>
+                            </div>
+
+                            {/* Open Time */}
+                            <div className="col-span-5 md:col-span-3">
+                              <input
+                                type="time"
+                                value={dayData.open || '09:00'}
+                                onChange={(e) => setFormData({
+                                  ...formData,
+                                  operatingHours: {
+                                    ...formData.operatingHours,
+                                    [day]: { ...dayData, open: e.target.value }
+                                  }
+                                })}
+                                disabled={dayData.closed}
+                                className="w-full px-3 py-2 bg-forest-800/50 border border-cream-200/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                              />
+                            </div>
+
+                            {/* Separator */}
+                            <div className="col-span-2 md:col-span-1 text-center">
+                              <span className="text-cream-400 text-sm">-</span>
+                            </div>
+
+                            {/* Close Time */}
+                            <div className="col-span-5 md:col-span-3">
+                              <input
+                                type="time"
+                                value={dayData.close || '22:00'}
+                                onChange={(e) => setFormData({
+                                  ...formData,
+                                  operatingHours: {
+                                    ...formData.operatingHours,
+                                    [day]: { ...dayData, close: e.target.value }
+                                  }
+                                })}
+                                disabled={dayData.closed}
+                                className="w-full px-3 py-2 bg-forest-800/50 border border-cream-200/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                              />
+                            </div>
+
+                            {/* Closed Checkbox */}
+                            <div className="col-span-12 md:col-span-2 flex items-center justify-end gap-2">
+                              <input
+                                type="checkbox"
+                                id={`${day}-closed`}
+                                checked={dayData.closed || false}
+                                onChange={(e) => setFormData({
+                                  ...formData,
+                                  operatingHours: {
+                                    ...formData.operatingHours,
+                                    [day]: { ...dayData, closed: e.target.checked }
+                                  }
+                                })}
+                                className="w-4 h-4 rounded border-cream-200/20 text-red-600 focus:ring-red-400 bg-forest-800/50"
+                              />
+                              <label htmlFor={`${day}-closed`} className="text-xs font-medium text-cream-300">
+                                {locale === 'ar' ? 'مغلق' : 'Closed'}
+                              </label>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
 
                   {/* Active Status */}
                   <div className="flex items-center gap-3">
