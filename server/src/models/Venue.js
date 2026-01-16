@@ -75,7 +75,7 @@ const VenueSchema = new mongoose.Schema(
 );
 
 // Indexes
-VenueSchema.index({ slug: 1 });
+// Note: slug index is already created by unique: true in schema
 VenueSchema.index({ type: 1 });
 VenueSchema.index({ isActive: 1 });
 

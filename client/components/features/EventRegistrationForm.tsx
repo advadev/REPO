@@ -2,26 +2,22 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, CheckCircle2, Calendar, Users } from 'lucide-react';
+import { Send, CheckCircle2, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Event {
   _id: string;
   title: { en: string; ar: string };
   description: { en: string; ar: string };
-  capacity: number;
-  registeredCount: number;
-  price: number;
 }
 
 interface EventRegistrationFormProps {
   event: Event;
   locale: string;
   isPast: boolean;
-  isFull: boolean;
 }
 
-export function EventRegistrationForm({ event, locale, isPast, isFull }: EventRegistrationFormProps) {
+export function EventRegistrationForm({ event, locale, isPast }: EventRegistrationFormProps) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -60,9 +56,6 @@ export function EventRegistrationForm({ event, locale, isPast, isFull }: EventRe
     }));
   };
 
-  const spotsLeft = event.capacity - event.registeredCount;
-  const canRegister = !isPast && !isFull;
-
   if (isPast) {
     return (
       <div className="bg-white rounded-3xl shadow-xl p-12">
@@ -77,26 +70,6 @@ export function EventRegistrationForm({ event, locale, isPast, isFull }: EventRe
             {locale === 'ar'
               ? 'عذراً، هذه الفعالية قد انتهت بالفعل. تحقق من الفعاليات القادمة!'
               : 'Sorry, this event has already passed. Check out our upcoming events!'}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (isFull) {
-    return (
-      <div className="bg-white rounded-3xl shadow-xl p-12">
-        <div className="text-center py-16">
-          <div className="inline-flex p-6 bg-red-100 rounded-full mb-6">
-            <Users className="w-16 h-16 text-red-600" />
-          </div>
-          <h3 className="font-display text-2xl font-bold text-forest-900 mb-3">
-            {locale === 'ar' ? 'التسجيل مكتمل' : 'Registration Full'}
-          </h3>
-          <p className="text-forest-600 max-w-md mx-auto">
-            {locale === 'ar'
-              ? 'عذراً، هذه الفعالية قد وصلت للحد الأقصى من المشاركين.'
-              : 'Sorry, this event has reached maximum capacity.'}
           </p>
         </div>
       </div>
@@ -199,13 +172,9 @@ export function EventRegistrationForm({ event, locale, isPast, isFull }: EventRe
                 value={formData.numberOfPeople}
                 onChange={handleChange}
                 min="1"
-                max={spotsLeft}
                 required
                 className="w-full px-4 py-3 bg-cream-50 border border-forest-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-500 focus:border-transparent text-forest-900 transition-all"
               />
-              <p className="text-xs text-forest-500 mt-2">
-                {locale === 'ar' ? `الحد الأقصى: ${spotsLeft} شخص` : `Maximum: ${spotsLeft} people`}
-              </p>
             </div>
           </div>
 

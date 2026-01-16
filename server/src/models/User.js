@@ -58,7 +58,7 @@ const UserSchema = new mongoose.Schema(
 );
 
 // Indexes
-UserSchema.index({ email: 1 });
+// Note: email index is already created by unique: true in schema
 UserSchema.index({ role: 1 });
 UserSchema.index({ assignedFacilities: 1 });
 

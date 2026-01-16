@@ -46,7 +46,7 @@ export function LocationMap() {
         <div className="relative bg-white rounded-3xl shadow-2xl overflow-hidden border border-forest-100">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-0">
             {/* Map Section - 2 columns */}
-            <div className="lg:col-span-2 relative h-[400px] lg:h-[600px] bg-gradient-to-br from-forest-100 via-sage-50 to-cream-100">
+            <div className="lg:col-span-2 relative h-[300px] md:h-[400px] lg:h-[600px] bg-gradient-to-br from-forest-100 via-sage-50 to-cream-100">
               {/* Map Placeholder with Premium Styling */}
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-center p-12 max-w-lg">

@@ -17,22 +17,18 @@ const mockEvents: Event[] = [
       en: 'Summer Family Festival',
       ar: 'مهرجان العائلة الصيفي'
     },
+    slug: 'summer-family-festival',
     description: {
       en: 'Join us for a day of family fun with activities, games, food, and entertainment for all ages.',
       ar: 'انضم إلينا ليوم من المرح العائلي مع الأنشطة والألعاب والطعام والترفيه لجميع الأعمار.'
     },
     image: '/images/image-1.webp',
+    category: 'family',
     startDate: '2025-07-15T10:00:00',
     endDate: '2025-07-15T18:00:00',
-    location: {
-      en: 'Main Club Grounds',
-      ar: 'أرض النادي الرئيسية'
-    },
-    capacity: 200,
-    registeredCount: 85,
     status: 'upcoming',
-    price: 10,
-    registrants: [],
+    isFeatured: true,
+    isActive: true,
     createdAt: '',
     updatedAt: ''
   },
@@ -42,22 +38,18 @@ const mockEvents: Event[] = [
       en: 'Padel Tournament Championship',
       ar: 'بطولة البادل'
     },
+    slug: 'padel-tournament-championship',
     description: {
       en: 'Annual padel tournament for club members. Register your team and compete for the championship trophy.',
       ar: 'بطولة البادل السنوية لأعضاء النادي. سجل فريقك وتنافس على كأس البطولة.'
     },
     image: '/images/image-3.webp',
+    category: 'tournament',
     startDate: '2025-08-05T09:00:00',
     endDate: '2025-08-05T17:00:00',
-    location: {
-      en: 'Padel Courts',
-      ar: 'ملاعب البادل'
-    },
-    capacity: 32,
-    registeredCount: 28,
     status: 'upcoming',
-    price: 20,
-    registrants: [],
+    isFeatured: false,
+    isActive: true,
     createdAt: '',
     updatedAt: ''
   },
@@ -67,22 +59,18 @@ const mockEvents: Event[] = [
       en: 'Culinary Workshop: Syrian Cuisine',
       ar: 'ورشة طهي: المطبخ السوري'
     },
+    slug: 'culinary-workshop-syrian-cuisine',
     description: {
       en: 'Learn to prepare authentic Syrian dishes with our master chef. Limited spots available.',
       ar: 'تعلم تحضير الأطباق السورية الأصيلة مع الشيف المتخصص. أماكن محدودة.'
     },
     image: '/images/image-2.webp',
+    category: 'workshop',
     startDate: '2025-07-22T14:00:00',
     endDate: '2025-07-22T17:00:00',
-    location: {
-      en: 'Restaurant Kitchen',
-      ar: 'مطبخ المطعم'
-    },
-    capacity: 15,
-    registeredCount: 12,
     status: 'upcoming',
-    price: 25,
-    registrants: [],
+    isFeatured: false,
+    isActive: true,
     createdAt: '',
     updatedAt: ''
   },
@@ -92,22 +80,18 @@ const mockEvents: Event[] = [
       en: 'Kids Summer Camp Week 1',
       ar: 'المخيم الصيفي للأطفال - الأسبوع الأول'
     },
+    slug: 'kids-summer-camp-week-1',
     description: {
       en: 'Week-long summer camp for children ages 6-12 with sports, arts, crafts, and educational activities.',
       ar: 'مخيم صيفي لمدة أسبوع للأطفال من سن 6-12 سنة مع الرياضة والفنون والحرف والأنشطة التعليمية.'
     },
     image: '/images/image-4.webp',
+    category: 'family',
     startDate: '2025-07-08T08:00:00',
     endDate: '2025-07-12T16:00:00',
-    location: {
-      en: 'Youth Center',
-      ar: 'مركز الشباب'
-    },
-    capacity: 40,
-    registeredCount: 35,
     status: 'upcoming',
-    price: 100,
-    registrants: [],
+    isFeatured: true,
+    isActive: true,
     createdAt: '',
     updatedAt: ''
   },
@@ -117,22 +101,18 @@ const mockEvents: Event[] = [
       en: 'Live Music Night',
       ar: 'ليلة الموسيقى الحية'
     },
+    slug: 'live-music-night',
     description: {
       en: 'Enjoy an evening of live music performances by local and international artists.',
       ar: 'استمتع بأمسية من العروض الموسيقية الحية من قبل فنانين محليين ودوليين.'
     },
     image: '/images/image-1.webp',
+    category: 'cultural',
     startDate: '2025-07-30T19:00:00',
     endDate: '2025-07-30T23:00:00',
-    location: {
-      en: 'Outdoor Terrace',
-      ar: 'التراس الخارجي'
-    },
-    capacity: 150,
-    registeredCount: 92,
     status: 'upcoming',
-    price: 15,
-    registrants: [],
+    isFeatured: true,
+    isActive: true,
     createdAt: '',
     updatedAt: ''
   },
@@ -142,22 +122,18 @@ const mockEvents: Event[] = [
       en: 'Annual Gala Dinner',
       ar: 'حفل العشاء السنوي'
     },
+    slug: 'annual-gala-dinner',
     description: {
       en: 'Join us for our prestigious annual gala dinner celebrating our heritage and community.',
       ar: 'انضم إلينا في حفل العشاء السنوي المرموق احتفالاً بتراثنا ومجتمعنا.'
     },
     image: '/images/image-2.webp',
+    category: 'gala',
     startDate: '2025-06-15T19:00:00',
     endDate: '2025-06-15T23:30:00',
-    location: {
-      en: 'Grand Ballroom',
-      ar: 'القاعة الكبرى'
-    },
-    capacity: 250,
-    registeredCount: 250,
     status: 'past',
-    price: 50,
-    registrants: [],
+    isFeatured: false,
+    isActive: true,
     createdAt: '',
     updatedAt: ''
   },
@@ -174,7 +150,7 @@ export function EventsDisplay() {
   const filteredEvents = selectedStatus === 'all'
     ? events
     : selectedStatus === 'featured'
-    ? events.filter(e => e.capacity && e.capacity >= 100) // Featured: large capacity events
+    ? events.filter(e => e.isFeatured) // Featured events
     : events;
 
   const filters = [

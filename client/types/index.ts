@@ -77,9 +77,7 @@ export interface Event {
   category: EventCategory;
   startDate: string;
   endDate: string;
-  location: BilingualText;
   facility?: Facility | string;
-  capacity?: number;
   ageRestriction?: {
     min?: number;
     max?: number;
@@ -242,9 +240,7 @@ export interface EventFormData {
   category: EventCategory;
   startDate: string;
   endDate: string;
-  location: BilingualText;
   facility?: string;
-  capacity?: number;
   ageRestriction?: {
     min?: number;
     max?: number;

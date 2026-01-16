@@ -67,8 +67,7 @@ const articleSchema = new mongoose.Schema({
 });
 
 // Indexes
-articleSchema.index({ 'slug.en': 1 });
-articleSchema.index({ 'slug.ar': 1 });
+// Note: slug.en and slug.ar indexes are already created by unique: true in schema
 articleSchema.index({ status: 1, publishedAt: -1 });
 
 // Auto-generate slug from title

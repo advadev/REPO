@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { MapPin, Users, Clock, ArrowRight } from 'lucide-react';
+import { Clock, ArrowRight } from 'lucide-react';
 import { Event } from '@/types';
 import { format } from 'date-fns';
 
@@ -92,22 +92,6 @@ export function EventCard({ event, locale }: EventCardProps) {
                 {format(startDate, 'h:mm a')} - {format(new Date(event.endDate), 'h:mm a')}
               </span>
             </div>
-
-            {/* Location */}
-            <div className="flex items-center gap-2 text-sm text-forest-600">
-              <MapPin className="w-4 h-4 text-sage-500 flex-shrink-0" />
-              <span className="font-medium">{event.location[locale as 'en' | 'ar']}</span>
-            </div>
-
-            {/* Capacity */}
-            {event.capacity && (
-              <div className="flex items-center gap-2 text-sm text-forest-600">
-                <Users className="w-4 h-4 text-sage-500 flex-shrink-0" />
-                <span className="font-medium">
-                  {event.capacity} {locale === 'ar' ? 'مشارك' : 'participants'}
-                </span>
-              </div>
-            )}
           </div>
 
           {/* Action */}

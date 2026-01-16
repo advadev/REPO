@@ -100,7 +100,7 @@ const FacilitySchema = new mongoose.Schema(
 
 // Indexes
 FacilitySchema.index({ type: 1 });
-FacilitySchema.index({ slug: 1 });
+// Note: slug index is already created by unique: true in schema
 FacilitySchema.index({ isActive: 1 });
 FacilitySchema.index({ isFeatured: 1 });
 

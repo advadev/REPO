@@ -78,7 +78,7 @@ export function HeritageSection() {
             transition={{ duration: 0.8 }}
             className="relative"
           >
-            <div className="relative h-[500px] rounded-2xl overflow-hidden shadow-2xl">
+            <div className="relative h-[300px] md:h-[400px] lg:h-[500px] rounded-2xl overflow-hidden shadow-2xl">
               <Image
                 src="/images/image-2.webp"
                 alt="American Family Club Heritage"

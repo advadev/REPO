@@ -21,7 +21,7 @@ const SubscriptionSchema = new mongoose.Schema(
 );
 
 // Indexes
-SubscriptionSchema.index({ email: 1 });
+// Note: email index is already created by unique: true in schema
 SubscriptionSchema.index({ isActive: 1 });
 
 // Ensure virtuals are included in JSON output

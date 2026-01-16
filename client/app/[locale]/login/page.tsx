@@ -172,21 +172,6 @@ export default function LoginPage() {
                 </Button>
               </motion.div>
             </form>
-
-            {/* Demo Credentials */}
-            <div className="mt-8 p-4 bg-sage-50 border border-sage-200 rounded-2xl">
-              <p className="text-xs font-semibold text-forest-900 mb-2 text-center">
-                {locale === 'ar' ? 'بيانات الدخول التجريبية:' : 'Demo Credentials:'}
-              </p>
-              <div className="space-y-1 text-xs text-forest-700">
-                <p className="text-center">
-                  <span className="font-semibold">{locale === 'ar' ? 'مدير:' : 'Admin:'}</span> admin@afcaleppo.com / Admin123!
-                </p>
-                <p className="text-center">
-                  <span className="font-semibold">{locale === 'ar' ? 'موظف:' : 'Staff:'}</span> staff@afcaleppo.com / Staff123!
-                </p>
-              </div>
-            </div>
           </div>
         </motion.div>
 

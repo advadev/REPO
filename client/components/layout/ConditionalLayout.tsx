@@ -6,10 +6,14 @@ import { Footer } from './Footer';
 
 export function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAdminRoute = pathname?.includes('/admin') || pathname?.includes('/dashboard');
 
-  if (isAdminRoute) {
-    // Admin and staff dashboard routes: no header/footer
+  // Routes that should not show header/footer
+  const isAdminRoute = pathname?.includes('/admin') || pathname?.includes('/dashboard');
+  const isLoginRoute = pathname?.includes('/login');
+  const hideLayout = isAdminRoute || isLoginRoute;
+
+  if (hideLayout) {
+    // Admin, dashboard, and login routes: no header/footer
     return <main className="min-h-screen">{children}</main>;
   }
 

@@ -10,9 +10,6 @@ import {
   Search,
   Edit2,
   Trash2,
-  Users,
-  MapPin,
-  DollarSign,
   Clock,
   Image as ImageIcon,
   X,
@@ -230,8 +227,6 @@ function EventsAdminContent() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredEvents.map((event, index) => {
             const status = getStatusBadge(event);
-            const isFull = event.registeredCount >= (event.capacity || 0);
-            const spotsLeft = (event.capacity || 0) - (event.registeredCount || 0);
 
             return (
               <AdminCard
@@ -276,23 +271,6 @@ function EventsAdminContent() {
                       <Clock className="w-4 h-4 text-sage-400" />
                       <span>{format(new Date(event.startDate), 'MMM dd, yyyy • hh:mm a')}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-cream-200">
-                      <MapPin className="w-4 h-4 text-sage-400" />
-                      <span>{event.location[locale as 'en' | 'ar']}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-cream-200">
-                      <Users className="w-4 h-4 text-sage-400" />
-                      <span>
-                        {event.registeredCount || 0} / {event.capacity || 0}
-                        {isFull ? ` • ${locale === 'ar' ? 'ممتلئ' : 'Full'}` : ` • ${spotsLeft} ${locale === 'ar' ? 'متبقي' : 'left'}`}
-                      </span>
-                    </div>
-                    {event.price && (
-                      <div className="flex items-center gap-2 text-sm text-cream-200">
-                        <DollarSign className="w-4 h-4 text-sage-400" />
-                        <span className="font-semibold">${event.price}</span>
-                      </div>
-                    )}
                   </div>
 
                   {/* Actions */}
@@ -375,10 +353,6 @@ function EventFormModal({
     category: 'general',
     startDate: '',
     endDate: '',
-    venue: '',
-    location: { en: '', ar: '' },
-    capacity: 0,
-    price: 0,
     images: [],
     isActive: true,
   });
@@ -393,10 +367,6 @@ function EventFormModal({
         category: event.category || 'general',
         startDate: event.startDate || '',
         endDate: event.endDate || '',
-        venue: event.venue || '',
-        location: event.location || { en: '', ar: '' },
-        capacity: event.capacity || 0,
-        price: event.price || 0,
         images: event.images || [],
         isActive: event.isActive ?? true,
       });
@@ -409,10 +379,6 @@ function EventFormModal({
         category: 'general',
         startDate: '',
         endDate: '',
-        venue: '',
-        location: { en: '', ar: '' },
-        capacity: 0,
-        price: 0,
         images: [],
         isActive: true,
       });
@@ -618,73 +584,6 @@ function EventFormModal({
                         value={formData.endDate}
                         onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                         required
-                        className="w-full px-4 py-3 bg-forest-800/50 border border-cream-200/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 placeholder:text-cream-400"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Location */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-semibold text-cream-50 mb-2">
-                        {locale === 'ar' ? 'الموقع (English)' : 'Location (English)'} *
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.location.en}
-                        onChange={(e) => setFormData({
-                          ...formData,
-                          location: { ...formData.location, en: e.target.value }
-                        })}
-                        required
-                        className="w-full px-4 py-3 bg-forest-800/50 border border-cream-200/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 placeholder:text-cream-400"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-cream-50 mb-2">
-                        {locale === 'ar' ? 'الموقع (عربي)' : 'Location (Arabic)'} *
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.location.ar}
-                        onChange={(e) => setFormData({
-                          ...formData,
-                          location: { ...formData.location, ar: e.target.value }
-                        })}
-                        required
-                        className="w-full px-4 py-3 bg-forest-800/50 border border-cream-200/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 placeholder:text-cream-400"
-                        dir="rtl"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Capacity and Price */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-semibold text-cream-50 mb-2">
-                        {locale === 'ar' ? 'السعة' : 'Capacity'} *
-                      </label>
-                      <input
-                        type="number"
-                        value={formData.capacity}
-                        onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) })}
-                        required
-                        min="0"
-                        className="w-full px-4 py-3 bg-forest-800/50 border border-cream-200/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 placeholder:text-cream-400"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-cream-50 mb-2">
-                        {locale === 'ar' ? 'السعر ($)' : 'Price ($)'}
-                      </label>
-                      <input
-                        type="number"
-                        value={formData.price}
-                        onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) })}
-                        min="0"
-                        step="0.01"
                         className="w-full px-4 py-3 bg-forest-800/50 border border-cream-200/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 placeholder:text-cream-400"
                       />
                     </div>

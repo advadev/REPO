@@ -48,23 +48,9 @@ const EventSchema = new mongoose.Schema(
       type: Date,
       required: [true, 'End date is required'],
     },
-    location: {
-      en: {
-        type: String,
-        required: [true, 'English location is required'],
-      },
-      ar: {
-        type: String,
-        required: [true, 'Arabic location is required'],
-      },
-    },
     facility: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Facility',
-    },
-    capacity: {
-      type: Number,
-      min: 1,
     },
     ageRestriction: {
       min: {
@@ -114,7 +100,7 @@ const EventSchema = new mongoose.Schema(
 );
 
 // Indexes
-EventSchema.index({ slug: 1 });
+// Note: slug index is already created by unique: true in schema
 EventSchema.index({ status: 1 });
 EventSchema.index({ startDate: 1 });
 EventSchema.index({ isFeatured: 1 });

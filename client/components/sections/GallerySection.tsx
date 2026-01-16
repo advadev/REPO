@@ -47,8 +47,7 @@ export function GallerySection() {
               transition={{ duration: 0.5, delay: index * 0.1 }}
               onHoverStart={() => setHoveredIndex(index)}
               onHoverEnd={() => setHoveredIndex(null)}
-              className={`${image.span} relative group cursor-pointer overflow-hidden rounded-2xl`}
-              style={{ minHeight: '250px' }}
+              className={`${image.span} relative group cursor-pointer overflow-hidden rounded-2xl min-h-[180px] sm:min-h-[200px] md:min-h-[250px]`}
             >
               <Image
                 src={image.src}
