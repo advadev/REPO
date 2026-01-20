@@ -46,7 +46,7 @@ Upload presets define upload behavior and security rules.
    - **Folder**: `afc` (organizes your uploads)
    - **Unique filename**: ✅ Enabled
    - **Overwrite**: ❌ Disabled
-   - **Allowed formats**: `jpg, jpeg, png, gif, webp`
+   - **Allowed formats**: `jpg, jpeg, png, gif, webp, heic`
 5. Click **Save**
 
 > 📌 **Note**: Copy the preset name - you'll need it in Step 4!

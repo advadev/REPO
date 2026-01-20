@@ -91,7 +91,7 @@ export const openCloudinaryWidget = async (options: CloudinaryUploadOptions) => 
       sources,
       cropping,
       croppingAspectRatio,
-      clientAllowedFormats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+      clientAllowedFormats: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif'],
       showPoweredBy: false,
       styles: {
         palette: {
@@ -130,6 +130,7 @@ export const openCloudinaryWidget = async (options: CloudinaryUploadOptions) => 
 
 /**
  * Generate Cloudinary URL with transformations
+ * Always includes f_auto,q_auto for automatic optimization
  */
 export const getCloudinaryUrl = (
   publicId: string,
@@ -147,12 +148,21 @@ export const getCloudinaryUrl = (
 
   const { width, height, crop = 'fill', quality = 'auto', format = 'auto' } = options;
 
-  let transformations = `q_${quality},f_${format}`;
+  // Always start with f_auto,q_auto for automatic optimization
+  let transformations = 'f_auto,q_auto';
 
   if (width || height) {
     transformations += `,c_${crop}`;
     if (width) transformations += `,w_${width}`;
     if (height) transformations += `,h_${height}`;
+  }
+
+  // Add quality/format overrides if specified (but f_auto,q_auto takes precedence)
+  if (quality !== 'auto') {
+    transformations += `,q_${quality}`;
+  }
+  if (format !== 'auto') {
+    transformations += `,f_${format}`;
   }
 
   return `https://res.cloudinary.com/${cloudName}/image/upload/${transformations}/${publicId}`;

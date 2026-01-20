@@ -3,6 +3,7 @@
     "home": "Home",
     "facilities": "Facilities",
     "menu": "Menu",
+    "blog": "Blog",
     "contact": "Contact",
     "events": "Events",
     "about": "About",
@@ -200,6 +201,18 @@
     "upcomingBadge": "What's Happening",
     "upcomingTitle": "Upcoming Events",
     "upcomingSubtitle": "Discover and register for our exciting upcoming events and activities"
+  },
+  "blog": {
+    "badge": "Blog & News",
+    "title": "Latest Stories",
+    "subtitle": "Discover the latest news, updates, and stories from American Family Club",
+    "readMore": "Read More",
+    "backToBlog": "Back to Blog",
+    "noArticles": "No articles yet. Check back soon!",
+    "articleNotFound": "Article Not Found",
+    "articleNotFoundDesc": "The article you are looking for does not exist or has been removed.",
+    "author": "Article Author",
+    "publishedOn": "Published on"
   },
   "contact": {
     "badge": "Get in Touch",

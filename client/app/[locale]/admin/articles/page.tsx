@@ -71,8 +71,8 @@ function ArticlesAdminContent() {
 
   const fetchArticles = async () => {
     try {
-      const response = await api.get('/articles');
-      setArticles(response.data.data);
+      const response = await api.get<Article[]>('/articles');
+      setArticles(response);
     } catch (error) {
       toast.error(locale === 'ar' ? 'فشل تحميل المقالات' : 'Failed to load articles');
     } finally {
@@ -276,12 +276,18 @@ function ArticlesAdminContent() {
                 <div className="flex gap-4">
                   {/* Image */}
                   <div className="relative w-32 h-32 flex-shrink-0 rounded-2xl overflow-hidden bg-forest-700/30">
-                    <Image
-                      src={article.featuredImage}
-                      alt={article.title[locale]}
-                      fill
-                      className="object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
+                    {article.featuredImage ? (
+                      <Image
+                        src={article.featuredImage}
+                        alt={article.title[locale]}
+                        fill
+                        className="object-cover group-hover:scale-110 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <BookOpen className="w-8 h-8 text-cream-400" />
+                      </div>
+                    )}
                   </div>
 
                   {/* Content */}
@@ -442,8 +448,9 @@ function ArticlesAdminContent() {
                     </label>
                     <ImageUpload
                       value={formData.featuredImage}
-                      onChange={(url) => setFormData({ ...formData, featuredImage: url })}
-                      onRemove={() => setFormData({ ...formData, featuredImage: '' })}
+                      onChange={(url) => setFormData({ ...formData, featuredImage: Array.isArray(url) ? url[0] || '' : url })}
+                      folder="articles"
+                      label={locale === 'ar' ? 'صورة المقال' : 'Article Image'}
                     />
                   </div>
 

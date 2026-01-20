@@ -5,7 +5,9 @@
       "Bash(npx tailwindcss:*)",
       "Bash(curl:*)",
       "Bash(bash test-events.sh:*)",
-      "Bash(node test-cloudinary.js)"
+      "Bash(node test-cloudinary.js)",
+      "Bash(dir /s /b \"C:\\\\Users\\\\USER\\\\OneDrive\\\\Desktop\\\\FullStack Projects\\\\American Family Club\\\\client\\\\app\")",
+      "Bash(findstr:*)"
     ],
     "deny": [],
     "ask": []

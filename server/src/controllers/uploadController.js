@@ -46,10 +46,10 @@ const validateImageFile = (file) => {
   }
 
   // Check supported formats
-  const supportedFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+  const supportedFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif'];
   if (!supportedFormats.includes(file.mimetype)) {
     throw new ErrorResponse(
-      'Unsupported image format. Supported: JPEG, PNG, GIF, WEBP',
+      'Unsupported image format. Supported: JPEG, PNG, GIF, WEBP, HEIC',
       400,
       'UNSUPPORTED_FORMAT'
     );
@@ -106,11 +106,21 @@ const uploadImage = asyncHandler(async (req, res, next) => {
     uploadStream.end(req.file.buffer);
   });
 
+  // Add f_auto,q_auto to the URL for automatic optimization
+  let optimizedUrl = result.secure_url;
+  if (optimizedUrl.includes('/upload/')) {
+    // Check if URL already has transformations
+    if (!optimizedUrl.includes('/upload/f_auto') || !optimizedUrl.includes('q_auto')) {
+      // Add f_auto,q_auto transformations
+      optimizedUrl = optimizedUrl.replace('/upload/', '/upload/f_auto,q_auto/');
+    }
+  }
+
   res.status(200).json({
     success: true,
     message: 'Image uploaded successfully',
     data: {
-      url: result.secure_url,
+      url: optimizedUrl,
       publicId: result.public_id,
       width: result.width,
       height: result.height,
@@ -180,8 +190,19 @@ const uploadImages = asyncHandler(async (req, res, next) => {
             ));
           } else {
             console.log(`   ✅ Success: ${result.public_id}`);
+            
+            // Add f_auto,q_auto to the URL for automatic optimization
+            let optimizedUrl = result.secure_url;
+            if (optimizedUrl.includes('/upload/')) {
+              // Check if URL already has transformations
+              if (!optimizedUrl.includes('/upload/f_auto') || !optimizedUrl.includes('q_auto')) {
+                // Add f_auto,q_auto transformations
+                optimizedUrl = optimizedUrl.replace('/upload/', '/upload/f_auto,q_auto/');
+              }
+            }
+            
             resolve({
-              url: result.secure_url,
+              url: optimizedUrl,
               publicId: result.public_id,
               width: result.width,
               height: result.height,

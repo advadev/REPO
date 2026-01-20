@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Upload, X, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { openCloudinaryWidget, getCloudinaryUrl } from '@/lib/cloudinary';
+import { ensureAutoOptimization } from '@/lib/image-utils';
 import { toast } from 'sonner';
 import Image from 'next/image';
 
@@ -53,7 +54,8 @@ export function ImageUpload({
         cropping: !!aspectRatio,
         croppingAspectRatio: aspectRatio,
         onSuccess: (result) => {
-          const imageUrl = result.info.secure_url;
+          // Ensure f_auto,q_auto is in the URL for automatic optimization
+          const imageUrl = ensureAutoOptimization(result.info.secure_url);
 
           if (multiple) {
             onChange([...images, imageUrl]);
@@ -125,7 +127,7 @@ export function ImageUpload({
                   Click to upload {multiple && 'images'}
                 </p>
                 <p className="text-xs text-forest-600">
-                  PNG, JPG, GIF or WEBP (max 10MB)
+                  JPG, JPEG, PNG, GIF, WEBP, or HEIC (max 10MB)
                 </p>
                 {multiple && (
                   <p className="text-xs text-forest-500 mt-1">

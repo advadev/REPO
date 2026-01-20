@@ -31,17 +31,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const checkAuth = async () => {
     try {
-      if (authService.isAuthenticated()) {
+      // Check if we have a token (access or refresh)
+      const hasAccessToken = !!authService.getAccessToken();
+      const hasRefreshToken = !!authService.getRefreshToken();
+
+      if (hasAccessToken || hasRefreshToken) {
+        // Try to get current user (this will automatically refresh token if needed)
         const currentUser = await authService.getCurrentUser();
         setUser(currentUser);
       }
     } catch (error: any) {
       // Only log unexpected errors (not auth failures which are normal)
-      if (error?.code !== 'INVALID_TOKEN' && error?.code !== 'NO_TOKEN') {
+      if (error?.code !== 'INVALID_TOKEN' && error?.code !== 'NO_TOKEN' && error?.code !== 'INVALID_REFRESH_TOKEN') {
         console.error('Auth check failed:', error);
       }
-      // Clear invalid token
+      // Clear invalid tokens
       localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
       setUser(null);
     } finally {
       setLoading(false);
@@ -65,6 +71,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoading(true);
     try {
       await authService.logout();
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Clear tokens even if API call fails
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
     } finally {
       setUser(null);
       setLoading(false);

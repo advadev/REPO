@@ -75,7 +75,7 @@ Upload presets define how files are uploaded and stored. Let's create one:
 
 **Advanced settings** (optional but recommended):
 
-- **Allowed formats:** `jpg, jpeg, png, gif, webp`
+- **Allowed formats:** `jpg, jpeg, png, gif, webp, heic`
 - **Max file size:** `10000000` (10MB in bytes)
 - **Overwrite:** ❌ No (creates unique URLs for each upload)
 - **Unique filename:** ✅ Yes (prevents naming conflicts)

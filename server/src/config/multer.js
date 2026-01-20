@@ -7,14 +7,14 @@ const storage = multer.memoryStorage();
 // File filter - only images
 const fileFilter = (req, file, cb) => {
   // Supported image formats
-  const supportedFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+  const supportedFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif'];
 
   if (supportedFormats.includes(file.mimetype)) {
     cb(null, true);
   } else {
     cb(
       new ErrorResponse(
-        `Invalid file type: ${file.mimetype}. Only JPEG, PNG, GIF, and WEBP are allowed.`,
+        `Invalid file type: ${file.mimetype}. Only JPEG, PNG, GIF, WEBP, and HEIC are allowed.`,
         400,
         'INVALID_FILE_TYPE'
       ),

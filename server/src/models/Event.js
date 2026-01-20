@@ -31,22 +31,37 @@ const EventSchema = new mongoose.Schema(
         required: [true, 'Arabic description is required'],
       },
     },
-    image: {
-      type: String, // Featured image URL
-      required: [true, 'Event image is required'],
+    images: {
+      type: [String], // Array of Cloudinary URLs
+      default: [],
     },
-    category: {
-      type: String,
-      enum: ['tournament', 'workshop', 'gala', 'family', 'sports', 'cultural'],
-      required: [true, 'Event category is required'],
+    thumbnail: {
+      type: String, // Main image URL for cards/listings
+      required: [true, 'Thumbnail image is required'],
     },
     startDate: {
       type: Date,
       required: [true, 'Start date is required'],
+      set: (val) => {
+        // Store only the date part (midnight UTC)
+        if (val) {
+          const date = new Date(val);
+          return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        }
+        return val;
+      },
     },
     endDate: {
       type: Date,
       required: [true, 'End date is required'],
+      set: (val) => {
+        // Store only the date part (midnight UTC)
+        if (val) {
+          const date = new Date(val);
+          return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        }
+        return val;
+      },
     },
     facility: {
       type: mongoose.Schema.Types.ObjectId,
@@ -104,7 +119,6 @@ const EventSchema = new mongoose.Schema(
 EventSchema.index({ status: 1 });
 EventSchema.index({ startDate: 1 });
 EventSchema.index({ isFeatured: 1 });
-EventSchema.index({ category: 1 });
 
 // Pre-save hook to generate slug
 EventSchema.pre('save', function (next) {

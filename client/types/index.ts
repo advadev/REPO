@@ -60,21 +60,13 @@ export interface Facility {
 }
 
 // Event Types
-export type EventCategory =
-  | 'tournament'
-  | 'workshop'
-  | 'gala'
-  | 'family'
-  | 'sports'
-  | 'cultural';
-
 export interface Event {
   _id: string;
   title: BilingualText;
   slug: string;
   description: BilingualText;
-  image: string;
-  category: EventCategory;
+  images: string[];
+  thumbnail: string;
   startDate: string;
   endDate: string;
   facility?: Facility | string;
@@ -236,8 +228,8 @@ export interface EventFormData {
   title: BilingualText;
   slug: string;
   description: BilingualText;
-  image: string;
-  category: EventCategory;
+  images: string[];
+  thumbnail: string;
   startDate: string;
   endDate: string;
   facility?: string;

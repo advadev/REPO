@@ -1,6 +1,6 @@
 const asyncHandler = require('../utils/asyncHandler');
 const ErrorResponse = require('../utils/ErrorResponse');
-const { sendTokenResponse } = require('../utils/generateToken');
+const { sendTokenResponse, verifyRefreshToken, generateTokens } = require('../utils/generateToken');
 const { User } = require('../models');
 
 /**
@@ -166,10 +166,114 @@ const changePassword = asyncHandler(async (req, res, next) => {
   sendTokenResponse(user, 200, res, 'Password changed successfully');
 });
 
+/**
+ * @desc    Refresh access token
+ * @route   POST /api/v1/auth/refresh
+ * @access  Public
+ */
+const refreshToken = asyncHandler(async (req, res, next) => {
+  let token;
+
+  // Check for refresh token in request body
+  if (req.body.refreshToken) {
+    token = req.body.refreshToken;
+  }
+  // Check for refresh token in cookies
+  else if (req.cookies.refreshToken) {
+    token = req.cookies.refreshToken;
+  }
+  // Check for refresh token in Authorization header
+  else if (
+    req.headers.authorization &&
+    req.headers.authorization.startsWith('Bearer')
+  ) {
+    token = req.headers.authorization.split(' ')[1];
+  }
+
+  if (!token) {
+    return next(
+      new ErrorResponse(
+        'Refresh token not provided',
+        401,
+        'NO_REFRESH_TOKEN'
+      )
+    );
+  }
+
+  try {
+    // Verify refresh token
+    const decoded = verifyRefreshToken(token);
+
+    // Get user
+    const user = await User.findById(decoded.id).select('-password');
+
+    if (!user) {
+      return next(
+        new ErrorResponse('User not found', 404, 'USER_NOT_FOUND')
+      );
+    }
+
+    // Check if user is active
+    if (!user.isActive) {
+      return next(
+        new ErrorResponse(
+          'Your account has been deactivated. Please contact support.',
+          403,
+          'ACCOUNT_DEACTIVATED'
+        )
+      );
+    }
+
+    // Generate new tokens
+    const { accessToken, refreshToken: newRefreshToken } = generateTokens(user._id);
+
+    // Cookie options
+    const accessCookieOptions = {
+      expires: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+    };
+
+    const refreshCookieOptions = {
+      expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+    };
+
+    // Remove password from output
+    const userObj = user.toJSON();
+
+    res
+      .status(200)
+      .cookie('accessToken', accessToken, accessCookieOptions)
+      .cookie('refreshToken', newRefreshToken, refreshCookieOptions)
+      .json({
+        success: true,
+        message: 'Token refreshed successfully',
+        data: {
+          accessToken,
+          refreshToken: newRefreshToken,
+          user: userObj,
+        },
+      });
+  } catch (error) {
+    return next(
+      new ErrorResponse(
+        'Invalid or expired refresh token',
+        401,
+        'INVALID_REFRESH_TOKEN'
+      )
+    );
+  }
+});
+
 module.exports = {
   login,
   logout,
   getMe,
   updateProfile,
   changePassword,
+  refreshToken,
 };

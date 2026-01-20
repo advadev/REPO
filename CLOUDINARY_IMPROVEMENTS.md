@@ -42,7 +42,7 @@
 
 #### Enhanced Features:
 - ✅ Increased file size limit: 5MB → 10MB
-- ✅ Explicit format validation (JPEG, PNG, GIF, WEBP)
+- ✅ Explicit format validation (JPEG, PNG, GIF, WEBP, HEIC)
 - ✅ Better error messages
 - ✅ Custom error handler for Multer errors
 - ✅ File count limit (max 10 files)
@@ -170,7 +170,7 @@ function MyForm() {
 |-----------|---------|----------|
 | `CLOUDINARY_NOT_CONFIGURED` | Cloudinary is not properly configured | Check `.env` files for credentials |
 | `FILE_TOO_LARGE` | File size too large. Maximum is 10MB | Reduce file size or use compression |
-| `INVALID_FILE_TYPE` | Invalid file type. Only images allowed | Use JPEG, PNG, GIF, or WEBP |
+| `INVALID_FILE_TYPE` | Invalid file type. Only images allowed | Use JPEG, PNG, GIF, WEBP, or HEIC |
 | `UNSUPPORTED_FORMAT` | Unsupported image format | Convert to supported format |
 | `IMAGE_NOT_FOUND` | Image not found in Cloudinary | Check publicId is correct |
 | `CLOUDINARY_UPLOAD_ERROR` | Failed to upload to Cloudinary | Check Cloudinary credentials & quota |
@@ -313,7 +313,7 @@ Before deploying to production:
 - [ ] Test multiple image upload
 - [ ] Test image deletion
 - [ ] Test with large files (near 10MB limit)
-- [ ] Test with different formats (JPEG, PNG, WEBP, GIF)
+- [ ] Test with different formats (JPEG, PNG, WEBP, GIF, HEIC)
 - [ ] Test invalid file type rejection
 - [ ] Test file size limit enforcement
 - [ ] Verify images appear in Cloudinary dashboard

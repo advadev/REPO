@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Clock, ArrowRight } from 'lucide-react';
+import { ArrowRight, ImageIcon } from 'lucide-react';
 import { Event } from '@/types';
 import { format } from 'date-fns';
 
@@ -14,6 +14,8 @@ interface EventCardProps {
 
 export function EventCard({ event, locale }: EventCardProps) {
   const startDate = new Date(event.startDate);
+  // Fallback to first image in images array or empty
+  const imageUrl = event.thumbnail || event.images?.[0];
 
   return (
     <Link href={`/${locale}/events/${event._id}`}>
@@ -31,13 +33,19 @@ export function EventCard({ event, locale }: EventCardProps) {
         {/* Card Container */}
         <div className="relative bg-white rounded-3xl overflow-hidden shadow-xl group-hover:shadow-2xl transition-shadow duration-300 h-full flex flex-col">
         {/* Image Section */}
-        <div className="relative h-64 overflow-hidden">
-          <Image
-            src={event.image}
-            alt={event.title[locale as 'en' | 'ar']}
-            fill
-            className="object-cover transition-transform duration-700 group-hover:scale-110"
-          />
+        <div className="relative h-64 overflow-hidden bg-forest-100">
+          {imageUrl ? (
+            <Image
+              src={imageUrl}
+              alt={event.title[locale as 'en' | 'ar']}
+              fill
+              className="object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <ImageIcon className="w-16 h-16 text-forest-300" />
+            </div>
+          )}
 
           {/* Dark Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-900/30 to-transparent" />
@@ -82,17 +90,6 @@ export function EventCard({ event, locale }: EventCardProps) {
           <p className="text-forest-700 leading-relaxed mb-6 line-clamp-2 flex-grow">
             {event.description[locale as 'en' | 'ar']}
           </p>
-
-          {/* Event Details */}
-          <div className="space-y-3 mb-6">
-            {/* Time */}
-            <div className="flex items-center gap-2 text-sm text-forest-600">
-              <Clock className="w-4 h-4 text-sage-500 flex-shrink-0" />
-              <span className="font-medium">
-                {format(startDate, 'h:mm a')} - {format(new Date(event.endDate), 'h:mm a')}
-              </span>
-            </div>
-          </div>
 
           {/* Action */}
           <div className="flex items-center justify-end pt-4 border-t border-forest-100">

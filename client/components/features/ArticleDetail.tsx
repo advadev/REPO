@@ -137,15 +137,17 @@ export function ArticleDetail({ slug, locale }: Props) {
         </h1>
 
         {/* Featured Image */}
-        <div className="relative h-96 md:h-[500px] rounded-2xl overflow-hidden mb-12">
-          <Image
-            src={article.featuredImage}
-            alt={article.title[currentLocale]}
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
+        {article.featuredImage && (
+          <div className="relative h-96 md:h-[500px] rounded-2xl overflow-hidden mb-12">
+            <Image
+              src={article.featuredImage}
+              alt={article.title[currentLocale]}
+              fill
+              className="object-cover"
+              priority
+            />
+          </div>
+        )}
 
         {/* Content */}
         <div className="prose prose-lg max-w-none">

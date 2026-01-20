@@ -33,6 +33,7 @@ interface NavItem {
   icon: React.ElementType;
   badge?: number;
   adminOnly?: boolean;
+  staffOnly?: boolean;
 }
 
 const allNavItems: NavItem[] = [
@@ -45,11 +46,13 @@ const allNavItems: NavItem[] = [
     label: { en: 'My Facilities', ar: 'مرافقي' },
     href: '/admin/my-facilities',
     icon: Building2,
+    staffOnly: true,
   },
   {
     label: { en: 'My Menus', ar: 'قوائمي' },
     href: '/admin/my-menus',
     icon: UtensilsCrossed,
+    staffOnly: true,
   },
   {
     label: { en: 'Facilities', ar: 'المرافق' },
@@ -121,7 +124,12 @@ export function AdminSidebar() {
 
   // Filter nav items based on user role
   const navItems = allNavItems.filter(item => {
+    // Hide adminOnly items from non-admin users
     if (item.adminOnly && user?.role !== 'admin') {
+      return false;
+    }
+    // Hide staffOnly items from admin users
+    if (item.staffOnly && user?.role === 'admin') {
       return false;
     }
     return true;
@@ -143,7 +151,8 @@ export function AdminSidebar() {
   };
 
   const isActiveRoute = (href: string) => {
-    if (href === `/${locale}/admin`) {
+    // Dashboard should only be active on exact match
+    if (href === '/admin') {
       return pathname === `/${locale}/admin`;
     }
     return pathname?.startsWith(`/${locale}${href}`);

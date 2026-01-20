@@ -6,11 +6,11 @@ import { useLocale } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Calendar,
+  Clock,
   Plus,
   Search,
   Edit2,
   Trash2,
-  Clock,
   Image as ImageIcon,
   X,
   Check,
@@ -236,9 +236,9 @@ function EventsAdminContent() {
               >
                 {/* Image */}
                 <div className="relative h-48 bg-forest-700/30 -m-6 mb-6 rounded-t-3xl overflow-hidden">
-                  {event.image ? (
+                  {event.thumbnail ? (
                     <Image
-                      src={event.image}
+                      src={event.thumbnail}
                       alt={event.title[locale as 'en' | 'ar']}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -268,8 +268,8 @@ function EventsAdminContent() {
                   {/* Event Details */}
                   <div className="space-y-2 mb-4">
                     <div className="flex items-center gap-2 text-sm text-cream-200">
-                      <Clock className="w-4 h-4 text-sage-400" />
-                      <span>{format(new Date(event.startDate), 'MMM dd, yyyy • hh:mm a')}</span>
+                      <Calendar className="w-4 h-4 text-sage-400" />
+                      <span>{format(new Date(event.startDate), 'MMM dd, yyyy')}</span>
                     </div>
                   </div>
 
@@ -350,10 +350,10 @@ function EventFormModal({
     title: { en: '', ar: '' },
     slug: '',
     description: { en: '', ar: '' },
-    category: 'general',
     startDate: '',
     endDate: '',
     images: [],
+    thumbnail: '',
     isActive: true,
   });
 
@@ -364,10 +364,10 @@ function EventFormModal({
         title: event.title || { en: '', ar: '' },
         slug: event.slug || '',
         description: event.description || { en: '', ar: '' },
-        category: event.category || 'general',
         startDate: event.startDate || '',
         endDate: event.endDate || '',
         images: event.images || [],
+        thumbnail: event.thumbnail || '',
         isActive: event.isActive ?? true,
       });
     } else {
@@ -376,10 +376,10 @@ function EventFormModal({
         title: { en: '', ar: '' },
         slug: '',
         description: { en: '', ar: '' },
-        category: 'general',
         startDate: '',
         endDate: '',
         images: [],
+        thumbnail: '',
         isActive: true,
       });
     }
@@ -482,35 +482,19 @@ function EventFormModal({
                     </div>
                   </div>
 
-                  {/* Slug and Category */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-semibold text-cream-50 mb-2">
-                        {locale === 'ar' ? 'المعرف (Slug)' : 'Slug'} *
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.slug}
-                        onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                        required
-                        placeholder="summer-festival"
-                        className="w-full px-4 py-3 bg-forest-800/50 border border-cream-200/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 placeholder:text-cream-400"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-cream-50 mb-2">
-                        {locale === 'ar' ? 'الفئة' : 'Category'} *
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.category}
-                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                        required
-                        placeholder="festival, workshop, tournament"
-                        className="w-full px-4 py-3 bg-forest-800/50 border border-cream-200/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 placeholder:text-cream-400"
-                      />
-                    </div>
+                  {/* Slug */}
+                  <div>
+                    <label className="block text-sm font-semibold text-cream-50 mb-2">
+                      {locale === 'ar' ? 'المعرف (Slug)' : 'Slug'} *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.slug}
+                      onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                      required
+                      placeholder="summer-festival"
+                      className="w-full px-4 py-3 bg-forest-800/50 border border-cream-200/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sage-400 text-cream-50 placeholder:text-cream-400"
+                    />
                   </div>
 
                   {/* Descriptions */}
@@ -549,16 +533,112 @@ function EventFormModal({
                     </div>
                   </div>
 
-                  {/* Image Upload */}
-                  <ImageUpload
-                    value={formData.images || []}
-                    onChange={(value) => setFormData({ ...formData, images: Array.isArray(value) ? value : [value] })}
-                    multiple
-                    maxFiles={5}
-                    folder="events"
-                    label={locale === 'ar' ? 'صور الفعالية' : 'Event Images'}
-                    description={locale === 'ar' ? 'قم بتحميل صور الفعالية (حتى 5 صور)' : 'Upload event images (up to 5 images)'}
-                  />
+                  {/* Images Upload with Thumbnail Selection */}
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-cream-50 mb-2">
+                        {locale === 'ar' ? 'صور الفعالية' : 'Event Images'} *
+                      </label>
+                      <p className="text-sm text-cream-300 mb-3">
+                        {locale === 'ar'
+                          ? 'قم بتحميل صور الفعالية. انقر على صورة لجعلها الصورة الرئيسية (Thumbnail).'
+                          : 'Upload event images. Click on an image to set it as the main thumbnail.'}
+                      </p>
+                    </div>
+
+                    {/* Upload Button */}
+                    {formData.images.length < 5 && (
+                      <ImageUpload
+                        value={formData.images || []}
+                        onChange={(value) => {
+                          const newImages = Array.isArray(value) ? value : [value];
+                          setFormData({
+                            ...formData,
+                            images: newImages,
+                            // Set first image as thumbnail if no thumbnail set
+                            thumbnail: formData.thumbnail || newImages[0] || ''
+                          });
+                        }}
+                        multiple
+                        maxFiles={5}
+                        folder="events"
+                        description={locale === 'ar' ? `${formData.images.length} / 5 صور` : `${formData.images.length} / 5 images`}
+                      />
+                    )}
+
+                    {/* Image Grid with Thumbnail Selection */}
+                    {formData.images.length > 0 && (
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {formData.images.map((imageUrl, index) => {
+                          const isThumbnail = formData.thumbnail === imageUrl;
+
+                          return (
+                            <div
+                              key={index}
+                              className={cn(
+                                'relative group rounded-2xl overflow-hidden bg-forest-800/50 aspect-square cursor-pointer transition-all',
+                                isThumbnail
+                                  ? 'ring-4 ring-sage-500 shadow-xl shadow-sage-500/30'
+                                  : 'hover:ring-2 hover:ring-cream-200/30'
+                              )}
+                              onClick={() => setFormData({ ...formData, thumbnail: imageUrl })}
+                            >
+                              <Image
+                                src={imageUrl}
+                                alt={`Image ${index + 1}`}
+                                fill
+                                className="object-cover"
+                              />
+
+                              {/* Thumbnail Badge */}
+                              {isThumbnail && (
+                                <div className="absolute top-2 left-2 px-3 py-1.5 bg-sage-600 text-white text-xs font-bold rounded-lg shadow-lg flex items-center gap-1.5">
+                                  <Check className="w-3 h-3" />
+                                  {locale === 'ar' ? 'صورة رئيسية' : 'Thumbnail'}
+                                </div>
+                              )}
+
+                              {/* Image Number */}
+                              <div className="absolute top-2 right-2 w-7 h-7 bg-black/60 backdrop-blur-sm rounded-lg flex items-center justify-center">
+                                <span className="text-xs text-white font-bold">{index + 1}</span>
+                              </div>
+
+                              {/* Delete Button */}
+                              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-colors flex items-center justify-center">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    const newImages = formData.images.filter((_, i) => i !== index);
+                                    setFormData({
+                                      ...formData,
+                                      images: newImages,
+                                      // Reset thumbnail if deleted image was thumbnail
+                                      thumbnail: formData.thumbnail === imageUrl ? (newImages[0] || '') : formData.thumbnail
+                                    });
+                                  }}
+                                  className="opacity-0 group-hover:opacity-100 transition-opacity p-2 bg-red-600 hover:bg-red-700 rounded-xl"
+                                  title={locale === 'ar' ? 'حذف' : 'Delete'}
+                                >
+                                  <X className="w-5 h-5 text-white" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Helper Text */}
+                    {formData.images.length > 0 && !formData.thumbnail && (
+                      <p className="text-sm text-yellow-400 flex items-center gap-2">
+                        <ImageIcon className="w-4 h-4" />
+                        {locale === 'ar'
+                          ? 'اختر صورة رئيسية بالنقر عليها'
+                          : 'Select a thumbnail by clicking on an image'}
+                      </p>
+                    )}
+                  </div>
 
                   {/* Dates */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -567,7 +647,7 @@ function EventFormModal({
                         {locale === 'ar' ? 'تاريخ البدء' : 'Start Date'} *
                       </label>
                       <input
-                        type="datetime-local"
+                        type="date"
                         value={formData.startDate}
                         onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                         required
@@ -580,7 +660,7 @@ function EventFormModal({
                         {locale === 'ar' ? 'تاريخ الانتهاء' : 'End Date'} *
                       </label>
                       <input
-                        type="datetime-local"
+                        type="date"
                         value={formData.endDate}
                         onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                         required

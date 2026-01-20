@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, Phone, Home, MapPin, Menu as MenuIcon, MessageSquare, Facebook, Instagram, Twitter, User, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { Menu, X, Phone, Home, MapPin, Menu as MenuIcon, MessageSquare, Facebook, Instagram, Twitter, User, LogOut, LayoutDashboard, ShieldCheck, BookOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -67,6 +67,7 @@ export function Header() {
     { key: 'home', href: '/', icon: Home },
     { key: 'facilities', href: '/facilities', icon: MapPin },
     { key: 'menu', href: '/menu', icon: MenuIcon },
+    { key: 'blog', href: '/blog', icon: BookOpen },
     { key: 'contact', href: '/contact', icon: MessageSquare },
   ];
 

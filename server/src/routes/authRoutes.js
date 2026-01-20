@@ -5,6 +5,7 @@ const {
   getMe,
   updateProfile,
   changePassword,
+  refreshToken,
 } = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 
@@ -12,6 +13,7 @@ const router = express.Router();
 
 // Public routes
 router.post('/login', login);
+router.post('/refresh', refreshToken);
 
 // Protected routes
 router.post('/logout', protect, logout);

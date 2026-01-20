@@ -2,7 +2,7 @@
 
 import { useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
-import { Calendar, Clock } from 'lucide-react';
+import { Calendar, Clock, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
@@ -97,13 +97,19 @@ export function BlogList() {
               <Link href={`/${locale}/blog/${article.slug[locale]}`}>
                 <div className="group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 h-full flex flex-col">
                   {/* Image */}
-                  <div className="relative h-64 overflow-hidden">
-                    <Image
-                      src={article.featuredImage}
-                      alt={article.title[locale]}
-                      fill
-                      className="object-cover group-hover:scale-110 transition-transform duration-700"
-                    />
+                  <div className="relative h-64 overflow-hidden bg-forest-100">
+                    {article.featuredImage ? (
+                      <Image
+                        src={article.featuredImage}
+                        alt={article.title[locale]}
+                        fill
+                        className="object-cover group-hover:scale-110 transition-transform duration-700"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <BookOpen className="w-16 h-16 text-forest-300" />
+                      </div>
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   </div>
 

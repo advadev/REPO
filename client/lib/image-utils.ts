@@ -4,6 +4,45 @@
  */
 
 /**
+ * Ensure f_auto,q_auto is always present in Cloudinary URLs
+ * This function adds f_auto,q_auto if not already present
+ */
+export function ensureAutoOptimization(url: string): string {
+  if (!url || !url.includes('cloudinary.com')) {
+    return url; // Return original URL if not a Cloudinary URL
+  }
+
+  // Check if URL already has transformations
+  const uploadMatch = url.match(/\/upload\/([^/]+)\//);
+  
+  if (uploadMatch) {
+    // URL already has transformations
+    const existingTransformations = uploadMatch[1];
+    
+    // Check if f_auto and q_auto are already present
+    const hasFAuto = existingTransformations.includes('f_auto');
+    const hasQAuto = existingTransformations.includes('q_auto');
+    
+    if (hasFAuto && hasQAuto) {
+      // Already optimized, return as is
+      return url;
+    }
+    
+    // Add missing transformations
+    const newTransformations: string[] = [];
+    if (!hasQAuto) newTransformations.push('q_auto');
+    if (!hasFAuto) newTransformations.push('f_auto');
+    
+    // Insert at the beginning of transformations
+    const updatedTransformations = `${newTransformations.join(',')},${existingTransformations}`;
+    return url.replace(`/upload/${existingTransformations}/`, `/upload/${updatedTransformations}/`);
+  } else {
+    // No transformations, add f_auto,q_auto
+    return url.replace('/upload/', '/upload/f_auto,q_auto/');
+  }
+}
+
+/**
  * Get optimized Cloudinary URL with transformations
  */
 export function getOptimizedImageUrl(
@@ -25,15 +64,15 @@ export function getOptimizedImageUrl(
   const {
     width,
     height,
-    quality = 'auto:good',
+    quality = 'auto',
     format = 'auto',
     crop = 'fill',
     gravity,
     effect,
   } = options;
 
-  // Build transformation string
-  const transformations: string[] = [];
+  // Build transformation string - always start with f_auto,q_auto
+  const transformations: string[] = ['f_auto', 'q_auto'];
 
   // Dimensions
   if (width || height) {
@@ -42,11 +81,14 @@ export function getOptimizedImageUrl(
     if (height) transformations.push(`h_${height}`);
   }
 
-  // Quality
-  transformations.push(`q_${quality}`);
-
-  // Format
-  transformations.push(`f_${format}`);
+  // Add user-specified quality/format overrides (these will take precedence)
+  // Note: In Cloudinary, later parameters override earlier ones
+  if (quality !== 'auto') {
+    transformations.push(`q_${quality}`);
+  }
+  if (format !== 'auto') {
+    transformations.push(`f_${format}`);
+  }
 
   // Gravity (for cropping)
   if (gravity) {
@@ -177,11 +219,11 @@ export function validateImageFile(file: File): {
   }
 
   // Check file type
-  const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+  const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif'];
   if (!validTypes.includes(file.type)) {
     return {
       valid: false,
-      error: `Invalid file type: ${file.type}. Only JPEG, PNG, GIF, and WEBP are allowed.`,
+      error: `Invalid file type: ${file.type}. Only JPEG, PNG, GIF, WEBP, and HEIC are allowed.`,
     };
   }
 

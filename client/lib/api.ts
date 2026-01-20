@@ -43,6 +43,8 @@ class ApiErrorWithCode extends Error {
 
 class ApiClient {
   private baseURL: string;
+  private isRefreshing: boolean = false;
+  private refreshPromise: Promise<string> | null = null;
 
   constructor(baseURL: string) {
     this.baseURL = baseURL;
@@ -59,11 +61,68 @@ class ApiClient {
   }
 
   /**
-   * Generic GET request
+   * Refresh access token using refresh token
+   */
+  private async refreshAccessToken(): Promise<string> {
+    // If already refreshing, return the existing promise
+    if (this.isRefreshing && this.refreshPromise) {
+      return this.refreshPromise;
+    }
+
+    this.isRefreshing = true;
+    this.refreshPromise = (async () => {
+      try {
+        const refreshToken = localStorage.getItem('refreshToken');
+        if (!refreshToken) {
+          throw new Error('No refresh token available');
+        }
+
+        const response = await fetch(`${this.baseURL}/auth/refresh`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({ refreshToken }),
+        });
+
+        if (!response.ok) {
+          // Refresh failed - clear tokens and throw error
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          throw new Error('Failed to refresh token');
+        }
+
+        const data: ApiResponse<{
+          accessToken: string;
+          refreshToken: string;
+        }> = await response.json();
+
+        // Update stored tokens
+        if (data.data.accessToken) {
+          localStorage.setItem('accessToken', data.data.accessToken);
+        }
+        if (data.data.refreshToken) {
+          localStorage.setItem('refreshToken', data.data.refreshToken);
+        }
+
+        return data.data.accessToken;
+      } finally {
+        this.isRefreshing = false;
+        this.refreshPromise = null;
+      }
+    })();
+
+    return this.refreshPromise;
+  }
+
+  /**
+   * Generic GET request with automatic token refresh
    */
   async get<T>(
     endpoint: string,
-    params?: Record<string, string>
+    params?: Record<string, string>,
+    retry: boolean = true
   ): Promise<T> {
     const url = new URL(`${this.baseURL}${endpoint}`);
 
@@ -73,13 +132,32 @@ class ApiClient {
       });
     }
 
-    const response = await fetch(url.toString(), {
+    let response = await fetch(url.toString(), {
       headers: {
         'Content-Type': 'application/json',
         ...this.getAuthHeader(),
       },
       credentials: 'include', // Include cookies for refresh tokens
     });
+
+    // If 401 and we have a refresh token, try to refresh and retry
+    if (response.status === 401 && retry && localStorage.getItem('refreshToken')) {
+      try {
+        await this.refreshAccessToken();
+        // Retry the request with new token
+        response = await fetch(url.toString(), {
+          headers: {
+            'Content-Type': 'application/json',
+            ...this.getAuthHeader(),
+          },
+          credentials: 'include',
+        });
+      } catch (refreshError) {
+        // Refresh failed, clear tokens and throw original error
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+      }
+    }
 
     if (!response.ok) {
       const error: ApiError = await response.json().catch(() => ({
@@ -100,10 +178,13 @@ class ApiClient {
   }
 
   /**
-   * Generic POST request
+   * Generic POST request with automatic token refresh
    */
-  async post<T>(endpoint: string, body: any): Promise<T> {
-    const response = await fetch(`${this.baseURL}${endpoint}`, {
+  async post<T>(endpoint: string, body: any, retry: boolean = true): Promise<T> {
+    // Don't retry refresh endpoint to avoid infinite loop
+    const shouldRetry = retry && endpoint !== '/auth/refresh';
+
+    let response = await fetch(`${this.baseURL}${endpoint}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -113,6 +194,27 @@ class ApiClient {
       body: JSON.stringify(body),
     });
 
+    // If 401 and we have a refresh token, try to refresh and retry
+    if (response.status === 401 && shouldRetry && localStorage.getItem('refreshToken')) {
+      try {
+        await this.refreshAccessToken();
+        // Retry the request with new token
+        response = await fetch(`${this.baseURL}${endpoint}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...this.getAuthHeader(),
+          },
+          credentials: 'include',
+          body: JSON.stringify(body),
+        });
+      } catch (refreshError) {
+        // Refresh failed, clear tokens and throw original error
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+      }
+    }
+
     if (!response.ok) {
       const error: ApiError = await response.json().catch(() => ({
         success: false,
@@ -132,10 +234,10 @@ class ApiClient {
   }
 
   /**
-   * Generic PUT request
+   * Generic PUT request with automatic token refresh
    */
-  async put<T>(endpoint: string, body: any): Promise<T> {
-    const response = await fetch(`${this.baseURL}${endpoint}`, {
+  async put<T>(endpoint: string, body: any, retry: boolean = true): Promise<T> {
+    let response = await fetch(`${this.baseURL}${endpoint}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -145,6 +247,27 @@ class ApiClient {
       body: JSON.stringify(body),
     });
 
+    // If 401 and we have a refresh token, try to refresh and retry
+    if (response.status === 401 && retry && localStorage.getItem('refreshToken')) {
+      try {
+        await this.refreshAccessToken();
+        // Retry the request with new token
+        response = await fetch(`${this.baseURL}${endpoint}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            ...this.getAuthHeader(),
+          },
+          credentials: 'include',
+          body: JSON.stringify(body),
+        });
+      } catch (refreshError) {
+        // Refresh failed, clear tokens and throw original error
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+      }
+    }
+
     if (!response.ok) {
       const error: ApiError = await response.json().catch(() => ({
         success: false,
@@ -164,10 +287,10 @@ class ApiClient {
   }
 
   /**
-   * Generic DELETE request
+   * Generic DELETE request with automatic token refresh
    */
-  async delete<T>(endpoint: string): Promise<T> {
-    const response = await fetch(`${this.baseURL}${endpoint}`, {
+  async delete<T>(endpoint: string, retry: boolean = true): Promise<T> {
+    let response = await fetch(`${this.baseURL}${endpoint}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
@@ -176,6 +299,26 @@ class ApiClient {
       credentials: 'include',
     });
 
+    // If 401 and we have a refresh token, try to refresh and retry
+    if (response.status === 401 && retry && localStorage.getItem('refreshToken')) {
+      try {
+        await this.refreshAccessToken();
+        // Retry the request with new token
+        response = await fetch(`${this.baseURL}${endpoint}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            ...this.getAuthHeader(),
+          },
+          credentials: 'include',
+        });
+      } catch (refreshError) {
+        // Refresh failed, clear tokens and throw original error
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+      }
+    }
+
     if (!response.ok) {
       const error: ApiError = await response.json().catch(() => ({
         success: false,
@@ -195,9 +338,9 @@ class ApiClient {
   }
 
   /**
-   * Upload single image to Cloudinary
+   * Upload single image to Cloudinary with automatic token refresh
    */
-  async uploadImage(file: File): Promise<{
+  async uploadImage(file: File, retry: boolean = true): Promise<{
     url: string;
     publicId: string;
     width: number;
@@ -207,12 +350,32 @@ class ApiClient {
     const formData = new FormData();
     formData.append('image', file);
 
-    const response = await fetch(`${this.baseURL}/upload/image`, {
+    let response = await fetch(`${this.baseURL}/upload/image`, {
       method: 'POST',
       headers: this.getAuthHeader(),
       credentials: 'include',
       body: formData,
     });
+
+    // If 401 and we have a refresh token, try to refresh and retry
+    if (response.status === 401 && retry && localStorage.getItem('refreshToken')) {
+      try {
+        await this.refreshAccessToken();
+        // Retry the request with new token
+        const retryFormData = new FormData();
+        retryFormData.append('image', file);
+        response = await fetch(`${this.baseURL}/upload/image`, {
+          method: 'POST',
+          headers: this.getAuthHeader(),
+          credentials: 'include',
+          body: retryFormData,
+        });
+      } catch (refreshError) {
+        // Refresh failed, clear tokens and throw original error
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+      }
+    }
 
     if (!response.ok) {
       const error: ApiError = await response.json().catch(() => ({
@@ -239,9 +402,9 @@ class ApiClient {
   }
 
   /**
-   * Upload multiple images to Cloudinary
+   * Upload multiple images to Cloudinary with automatic token refresh
    */
-  async uploadImages(files: File[]): Promise<
+  async uploadImages(files: File[], retry: boolean = true): Promise<
     Array<{
       url: string;
       publicId: string;
@@ -255,12 +418,34 @@ class ApiClient {
       formData.append('images', file);
     });
 
-    const response = await fetch(`${this.baseURL}/upload/images`, {
+    let response = await fetch(`${this.baseURL}/upload/images`, {
       method: 'POST',
       headers: this.getAuthHeader(),
       credentials: 'include',
       body: formData,
     });
+
+    // If 401 and we have a refresh token, try to refresh and retry
+    if (response.status === 401 && retry && localStorage.getItem('refreshToken')) {
+      try {
+        await this.refreshAccessToken();
+        // Retry the request with new token
+        const retryFormData = new FormData();
+        files.forEach((file) => {
+          retryFormData.append('images', file);
+        });
+        response = await fetch(`${this.baseURL}/upload/images`, {
+          method: 'POST',
+          headers: this.getAuthHeader(),
+          credentials: 'include',
+          body: retryFormData,
+        });
+      } catch (refreshError) {
+        // Refresh failed, clear tokens and throw original error
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+      }
+    }
 
     if (!response.ok) {
       const error: ApiError = await response.json().catch(() => ({
