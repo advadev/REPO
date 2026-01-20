@@ -36,15 +36,28 @@ exports.getAllCashIncome = asyncHandler(async (req, res, next) => {
     query.submittedBy = req.user.id;
   }
 
-  const cashIncomeRecords = await DailyCashIncome.find(query)
-    .populate('facility', 'name type')
-    .populate('submittedBy', 'name email')
-    .populate('verifiedBy', 'name email')
-    .sort({ date: -1 });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 30;
+  const skip = (page - 1) * limit;
+
+  const [cashIncomeRecords, total] = await Promise.all([
+    DailyCashIncome.find(query)
+      .populate('facility', 'name type')
+      .populate('submittedBy', 'name email')
+      .populate('verifiedBy', 'name email')
+      .sort({ date: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    DailyCashIncome.countDocuments(query)
+  ]);
 
   res.status(200).json({
     success: true,
     count: cashIncomeRecords.length,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
     data: cashIncomeRecords,
   });
 });
@@ -85,7 +98,8 @@ exports.getCashIncomeByRange = asyncHandler(async (req, res, next) => {
     .populate('facility', 'name type')
     .populate('submittedBy', 'name email')
     .populate('verifiedBy', 'name email')
-    .sort({ date: -1 });
+    .sort({ date: -1 })
+    .lean();
 
   res.status(200).json({
     success: true,

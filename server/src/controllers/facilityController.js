@@ -3,16 +3,31 @@ const ErrorResponse = require('../utils/ErrorResponse');
 const { Facility } = require('../models');
 
 /**
- * @desc    Get all facilities
+ * @desc    Get all facilities (with pagination)
  * @route   GET /api/v1/facilities
+ * @query   page, limit
  * @access  Public
  */
 const getFacilities = asyncHandler(async (req, res, next) => {
-  const facilities = await Facility.find().sort({ createdAt: -1 });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 20;
+  const skip = (page - 1) * limit;
+
+  const [facilities, total] = await Promise.all([
+    Facility.find()
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),  // Returns plain JS objects (5x less memory)
+    Facility.countDocuments()
+  ]);
 
   res.status(200).json({
     success: true,
     count: facilities.length,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
     data: facilities,
   });
 });
@@ -23,7 +38,7 @@ const getFacilities = asyncHandler(async (req, res, next) => {
  * @access  Public
  */
 const getFacility = asyncHandler(async (req, res, next) => {
-  const facility = await Facility.findById(req.params.id);
+  const facility = await Facility.findById(req.params.id).lean();
 
   if (!facility) {
     return next(

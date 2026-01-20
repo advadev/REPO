@@ -30,19 +30,39 @@ const checkVenueAccess = async (user, venueId) => {
 };
 
 /**
- * @desc    Get all menu items
+ * @desc    Get all menu items (with pagination)
  * @route   GET /api/v1/menu-items
+ * @query   page, limit, venue
  * @access  Public
  */
 const getMenuItems = asyncHandler(async (req, res, next) => {
-  const items = await MenuItem.find()
-    .populate('category', 'name')
-    .populate('venue', 'name type slug')
-    .sort({ order: 1 });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 50;
+  const skip = (page - 1) * limit;
+
+  // Build filter
+  const filter = {};
+  if (req.query.venue) {
+    filter.venue = req.query.venue;
+  }
+
+  const [items, total] = await Promise.all([
+    MenuItem.find(filter)
+      .populate('category', 'name')
+      .populate('venue', 'name type slug')
+      .sort({ order: 1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    MenuItem.countDocuments(filter)
+  ]);
 
   res.status(200).json({
     success: true,
     count: items.length,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
     data: items,
   });
 });
@@ -55,7 +75,8 @@ const getMenuItems = asyncHandler(async (req, res, next) => {
 const getMenuItem = asyncHandler(async (req, res, next) => {
   const item = await MenuItem.findById(req.params.id)
     .populate('category', 'name')
-    .populate('venue', 'name type slug');
+    .populate('venue', 'name type slug')
+    .lean();
 
   if (!item) {
     return next(

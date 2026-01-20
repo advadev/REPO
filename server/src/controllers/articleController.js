@@ -23,7 +23,8 @@ exports.getArticles = async (req, res) => {
       .populate('author', 'name email')
       .sort({ publishedAt: -1, createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit));
+      .limit(parseInt(limit))
+      .lean();
 
     const total = await Article.countDocuments(filter);
 
@@ -50,7 +51,8 @@ exports.getArticles = async (req, res) => {
 exports.getArticleById = async (req, res) => {
   try {
     const article = await Article.findById(req.params.id)
-      .populate('author', 'name email');
+      .populate('author', 'name email')
+      .lean();
 
     if (!article) {
       return res.status(404).json({
@@ -97,7 +99,8 @@ exports.getArticleBySlug = async (req, res) => {
     }
 
     const article = await Article.findOne(filter)
-      .populate('author', 'name email');
+      .populate('author', 'name email')
+      .lean();
 
     if (!article) {
       return res.status(404).json({

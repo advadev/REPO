@@ -46,16 +46,31 @@ const subscribe = asyncHandler(async (req, res, next) => {
 });
 
 /**
- * @desc    Get all subscriptions
+ * @desc    Get all subscriptions (with pagination)
  * @route   GET /api/v1/subscriptions
+ * @query   page, limit
  * @access  Private (Admin only)
  */
 const getSubscriptions = asyncHandler(async (req, res, next) => {
-  const subscriptions = await Subscription.find().sort({ createdAt: -1 });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 50;
+  const skip = (page - 1) * limit;
+
+  const [subscriptions, total] = await Promise.all([
+    Subscription.find()
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Subscription.countDocuments()
+  ]);
 
   res.status(200).json({
     success: true,
     count: subscriptions.length,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
     data: subscriptions,
   });
 });

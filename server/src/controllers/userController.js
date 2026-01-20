@@ -3,18 +3,32 @@ const ErrorResponse = require('../utils/ErrorResponse');
 const { User } = require('../models');
 
 /**
- * @desc    Get all users
+ * @desc    Get all users (with pagination)
  * @route   GET /api/v1/users
+ * @query   page, limit
  * @access  Private (Admin only)
  */
 const getUsers = asyncHandler(async (req, res, next) => {
-  const users = await User.find()
-    .populate('assignedFacilities', 'name type slug')
-    .sort({ createdAt: -1 });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 20;
+  const skip = (page - 1) * limit;
+
+  const [users, total] = await Promise.all([
+    User.find()
+      .populate('assignedFacilities', 'name type slug')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    User.countDocuments()
+  ]);
 
   res.status(200).json({
     success: true,
     count: users.length,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
     data: users,
   });
 });
@@ -25,10 +39,9 @@ const getUsers = asyncHandler(async (req, res, next) => {
  * @access  Private (Admin only)
  */
 const getUser = asyncHandler(async (req, res, next) => {
-  const user = await User.findById(req.params.id).populate(
-    'assignedFacilities',
-    'name type slug'
-  );
+  const user = await User.findById(req.params.id)
+    .populate('assignedFacilities', 'name type slug')
+    .lean();
 
   if (!user) {
     return next(new ErrorResponse('User not found', 404, 'USER_NOT_FOUND'));

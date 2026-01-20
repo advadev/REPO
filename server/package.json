@@ -6,7 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
+    "start": "node --max-old-space-size=384 src/server.js",
+    "start:prod": "NODE_ENV=production node --max-old-space-size=384 --optimize-for-size src/server.js",
     "seed": "node src/scripts/seed.js",
     "lint": "eslint src/**/*.js",
     "format": "prettier --write src/**/*.js"
@@ -21,6 +22,7 @@
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cloudinary": "^2.8.0",
+    "compression": "^1.8.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "date-fns": "^4.1.0",

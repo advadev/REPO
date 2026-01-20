@@ -30,18 +30,38 @@ const checkVenueAccess = async (user, venueId) => {
 };
 
 /**
- * @desc    Get all menu categories
+ * @desc    Get all menu categories (with pagination)
  * @route   GET /api/v1/menu-categories
+ * @query   page, limit, venue
  * @access  Public
  */
 const getMenuCategories = asyncHandler(async (req, res, next) => {
-  const categories = await MenuCategory.find()
-    .populate('venue', 'name type slug')
-    .sort({ order: 1 });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 50;
+  const skip = (page - 1) * limit;
+
+  // Build filter
+  const filter = {};
+  if (req.query.venue) {
+    filter.venue = req.query.venue;
+  }
+
+  const [categories, total] = await Promise.all([
+    MenuCategory.find(filter)
+      .populate('venue', 'name type slug')
+      .sort({ order: 1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    MenuCategory.countDocuments(filter)
+  ]);
 
   res.status(200).json({
     success: true,
     count: categories.length,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
     data: categories,
   });
 });
@@ -52,10 +72,9 @@ const getMenuCategories = asyncHandler(async (req, res, next) => {
  * @access  Public
  */
 const getMenuCategory = asyncHandler(async (req, res, next) => {
-  const category = await MenuCategory.findById(req.params.id).populate(
-    'venue',
-    'name type slug'
-  );
+  const category = await MenuCategory.findById(req.params.id)
+    .populate('venue', 'name type slug')
+    .lean();
 
   if (!category) {
     return next(

@@ -3,16 +3,31 @@ const ErrorResponse = require('../utils/ErrorResponse');
 const { Venue } = require('../models');
 
 /**
- * @desc    Get all venues
+ * @desc    Get all venues (with pagination)
  * @route   GET /api/v1/venues
+ * @query   page, limit
  * @access  Public
  */
 const getVenues = asyncHandler(async (req, res, next) => {
-  const venues = await Venue.find().sort({ createdAt: -1 });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 20;
+  const skip = (page - 1) * limit;
+
+  const [venues, total] = await Promise.all([
+    Venue.find()
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Venue.countDocuments()
+  ]);
 
   res.status(200).json({
     success: true,
     count: venues.length,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
     data: venues,
   });
 });
@@ -23,7 +38,7 @@ const getVenues = asyncHandler(async (req, res, next) => {
  * @access  Public
  */
 const getVenue = asyncHandler(async (req, res, next) => {
-  const venue = await Venue.findById(req.params.id);
+  const venue = await Venue.findById(req.params.id).lean();
 
   if (!venue) {
     return next(new ErrorResponse('Venue not found', 404, 'VENUE_NOT_FOUND'));

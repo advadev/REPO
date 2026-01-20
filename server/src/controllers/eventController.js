@@ -3,18 +3,38 @@ const ErrorResponse = require('../utils/ErrorResponse');
 const { Event } = require('../models');
 
 /**
- * @desc    Get all events
+ * @desc    Get all events (with pagination)
  * @route   GET /api/v1/events
+ * @query   page, limit, upcoming
  * @access  Public
  */
 const getEvents = asyncHandler(async (req, res, next) => {
-  const events = await Event.find()
-    .populate('facility', 'name type slug')
-    .sort({ startDate: -1 });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 20;
+  const skip = (page - 1) * limit;
+
+  // Build filter
+  const filter = {};
+  if (req.query.upcoming === 'true') {
+    filter.startDate = { $gte: new Date() };
+  }
+
+  const [events, total] = await Promise.all([
+    Event.find(filter)
+      .populate('facility', 'name type slug')
+      .sort({ startDate: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Event.countDocuments(filter)
+  ]);
 
   res.status(200).json({
     success: true,
     count: events.length,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
     data: events,
   });
 });
@@ -25,10 +45,9 @@ const getEvents = asyncHandler(async (req, res, next) => {
  * @access  Public
  */
 const getEvent = asyncHandler(async (req, res, next) => {
-  const event = await Event.findById(req.params.id).populate(
-    'facility',
-    'name type slug'
-  );
+  const event = await Event.findById(req.params.id)
+    .populate('facility', 'name type slug')
+    .lean();
 
   if (!event) {
     return next(new ErrorResponse('Event not found', 404, 'EVENT_NOT_FOUND'));

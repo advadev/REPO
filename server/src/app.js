@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const compression = require('compression');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const errorHandler = require('./middleware/errorHandler');
@@ -26,6 +27,17 @@ const app = express();
 // Security Middleware
 app.use(helmet());
 
+// Compression Middleware (reduces response size by ~70%)
+app.use(compression({
+  level: 6,           // Balanced compression level
+  threshold: 1024,    // Only compress responses > 1KB
+  filter: (req, res) => {
+    // Don't compress if client doesn't support it
+    if (req.headers['x-no-compression']) return false;
+    return compression.filter(req, res);
+  }
+}));
+
 // CORS Configuration
 const corsOptions = {
   origin: process.env.CLIENT_URL || 'http://localhost:3004',
@@ -34,9 +46,9 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
-// Body Parser Middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Body Parser Middleware (with size limits for memory efficiency)
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Cookie Parser Middleware
 app.use(cookieParser());

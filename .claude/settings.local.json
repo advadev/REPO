@@ -8,7 +8,8 @@
       "Bash(node test-cloudinary.js)",
       "Bash(dir /s /b \"C:\\\\Users\\\\USER\\\\OneDrive\\\\Desktop\\\\FullStack Projects\\\\American Family Club\\\\client\\\\app\")",
       "Bash(findstr:*)",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "Bash(timeout 10 npm start)"
     ],
     "deny": [],
     "ask": []

@@ -18,16 +18,31 @@ const submitInquiry = asyncHandler(async (req, res, next) => {
 });
 
 /**
- * @desc    Get all inquiries
+ * @desc    Get all inquiries (with pagination)
  * @route   GET /api/v1/inquiries
+ * @query   page, limit
  * @access  Private (Admin only)
  */
 const getInquiries = asyncHandler(async (req, res, next) => {
-  const inquiries = await Inquiry.find().sort({ createdAt: -1 });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 20;
+  const skip = (page - 1) * limit;
+
+  const [inquiries, total] = await Promise.all([
+    Inquiry.find()
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Inquiry.countDocuments()
+  ]);
 
   res.status(200).json({
     success: true,
     count: inquiries.length,
+    total,
+    page,
+    pages: Math.ceil(total / limit),
     data: inquiries,
   });
 });
