@@ -496,6 +496,7 @@ function ArticlesAdminContent() {
         {/* Delete Confirmation */}
         {deleteConfirm && (
           <ConfirmDialog
+            isOpen={!!deleteConfirm}
             title={locale === 'ar' ? 'حذف المقال' : 'Delete Article'}
             message={
               locale === 'ar'
@@ -505,7 +506,7 @@ function ArticlesAdminContent() {
             confirmText={locale === 'ar' ? 'حذف' : 'Delete'}
             cancelText={locale === 'ar' ? 'إلغاء' : 'Cancel'}
             onConfirm={() => handleDelete(deleteConfirm)}
-            onCancel={() => setDeleteConfirm(null)}
+            onClose={() => setDeleteConfirm(null)}
             variant="danger"
           />
         )}
