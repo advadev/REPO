@@ -144,7 +144,7 @@ export function EventsDisplay() {
   const locale = useLocale();
 
   // Fetch events from backend API (upcoming events only by default)
-  const { data: events = [], isLoading, error } = useEvents(undefined, true);
+  const { data: events = [], isLoading, error } = useEvents(true);
 
   // Filter events
   const filteredEvents = selectedStatus === 'all'

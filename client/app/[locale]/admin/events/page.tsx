@@ -36,7 +36,6 @@ function EventsAdminContent() {
 
   // Fetch events
   const { data: events = [], isLoading, refetch } = useEvents(
-    undefined,
     statusFilter === 'upcoming' ? true : undefined
   );
 

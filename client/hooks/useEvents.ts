@@ -1,16 +1,15 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { eventService } from '@/lib/services';
-import type { Event, EventFormData, EventCategory } from '@/types';
+import type { Event, EventFormData } from '@/types';
 
 /**
  * Get all events with optional filtering
- * @param category - Filter by event category
  * @param upcoming - Show only upcoming events
  */
-export function useEvents(category?: EventCategory, upcoming?: boolean) {
+export function useEvents(upcoming?: boolean) {
   return useQuery({
-    queryKey: ['events', category, upcoming],
-    queryFn: () => eventService.getAll({ category, upcoming }),
+    queryKey: ['events', upcoming],
+    queryFn: () => eventService.getAll({ upcoming }),
   });
 }
 

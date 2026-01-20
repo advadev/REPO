@@ -20,165 +20,173 @@ import { Utensils, Coffee, Dessert, Salad } from 'lucide-react';
  * instead of Venue -> MenuItem
  */
 
-// Extended type for mock data (includes category for easier development)
-interface MockMenuItem extends Omit<MenuItem, 'dietary' | 'available' | 'featured'> {
-  category: BilingualText;
-  dietaryInfo?: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
-  isAvailable: boolean;
-  isFeatured?: boolean;
-}
-
 // Mock menu items for development (until backend supports venue-based filtering)
-const mockMenuItems: MockMenuItem[] = [
+const mockMenuItems: MenuItem[] = [
   {
     _id: '1',
-    venueId: '1', // Heritage Restaurant
-    categoryId: '1',
+    venue: '1', // Heritage Restaurant
+    category: '1',
     name: { en: 'Grilled Lamb Chops', ar: 'ريش لحم مشوي' },
     description: {
       en: 'Tender lamb chops marinated in traditional Syrian spices, served with roasted vegetables',
       ar: 'ريش لحم طرية متبلة بالبهارات السورية التقليدية، تقدم مع خضار مشوية',
     },
-    price: 28,
-    currency: 'USD',
+    price: { usd: 28, syp: 280000 },
     image: '/images/image-2.webp',
-    category: { en: 'Main Courses', ar: 'الأطباق الرئيسية' },
     dietaryInfo: ['gluten-free'],
+    allergens: { en: [], ar: [] },
+    ingredients: { en: ['Lamb'], ar: ['لحم'] },
     isAvailable: true,
+    isPopular: false,
     isFeatured: true,
+    order: 1,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
   {
     _id: '2',
-    venueId: '1', // Heritage Restaurant
-    categoryId: '2',
+    venue: '1', // Heritage Restaurant
+    category: { _id: '2', name: { en: 'Appetizers', ar: 'المقبلات' }, venue: '1', order: 2, isActive: true, createdAt: '', updatedAt: '' },
     name: { en: 'Mezze Platter', ar: 'صحن المقبلات' },
     description: {
       en: 'Selection of traditional mezze including hummus, baba ganoush, tabbouleh, and muhammara',
       ar: 'تشكيلة من المقبلات التقليدية تشمل الحمص، بابا غنوج، تبولة، ومحمرة',
     },
-    price: 15,
-    currency: 'USD',
+    price: { usd: 15, syp: 150000 },
     image: '/images/image-1.webp',
-    category: { en: 'Appetizers', ar: 'المقبلات' },
     dietaryInfo: ['vegetarian', 'vegan'],
+    allergens: { en: [], ar: [] },
+    ingredients: { en: ['Hummus', 'Baba Ganoush'], ar: ['حمص', 'بابا غنوج'] },
     isAvailable: true,
+    isPopular: false,
     isFeatured: false,
+    order: 2,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
   {
     _id: '3',
-    venueId: '2', // Members Lounge
-    categoryId: '3',
+    venue: '2', // Members Lounge
+    category: { _id: '3', name: { en: 'Hot Beverages', ar: 'المشروبات الساخنة' }, venue: '2', order: 3, isActive: true, createdAt: '', updatedAt: '' },
     name: { en: 'Specialty Cappuccino', ar: 'كابتشينو مميز' },
     description: {
       en: 'Premium coffee beans from Ethiopia, expertly crafted with steamed milk',
       ar: 'حبوب قهوة فاخرة من إثيوبيا، محضرة بخبرة مع الحليب المبخر',
     },
-    price: 5,
-    currency: 'USD',
+    price: { usd: 5, syp: 50000 },
     image: '/images/image-3.webp',
-    category: { en: 'Hot Beverages', ar: 'المشروبات الساخنة' },
     dietaryInfo: ['vegetarian'],
+    allergens: { en: ['Dairy'], ar: ['ألبان'] },
+    ingredients: { en: ['Coffee', 'Milk'], ar: ['قهوة', 'حليب'] },
     isAvailable: true,
+    isPopular: true,
     isFeatured: true,
+    order: 3,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
   {
     _id: '4',
-    venueId: '2', // Members Lounge
-    categoryId: '4',
+    venue: '2', // Members Lounge
+    category: { _id: '4', name: { en: 'Pastries', ar: 'المعجنات' }, venue: '2', order: 4, isActive: true, createdAt: '', updatedAt: '' },
     name: { en: 'Pistachio Croissant', ar: 'كرواسون بالفستق' },
     description: {
       en: 'Buttery croissant filled with premium pistachio cream',
       ar: 'كرواسون بالزبدة محشو بكريمة الفستق الفاخرة',
     },
-    price: 6,
-    currency: 'USD',
+    price: { usd: 6, syp: 60000 },
     image: '/images/image-4.webp',
-    category: { en: 'Pastries', ar: 'المعجنات' },
     dietaryInfo: ['vegetarian'],
+    allergens: { en: ['Gluten', 'Dairy'], ar: ['غلوتين', 'ألبان'] },
+    ingredients: { en: ['Pistachio', 'Butter'], ar: ['فستق', 'زبدة'] },
     isAvailable: true,
+    isPopular: false,
     isFeatured: false,
+    order: 4,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
   {
     _id: '5',
-    venueId: '3', // AFC Pizzeria
-    categoryId: '5',
+    venue: '3', // AFC Pizzeria
+    category: { _id: '5', name: { en: 'Pizza', ar: 'بيتزا' }, venue: '3', order: 5, isActive: true, createdAt: '', updatedAt: '' },
     name: { en: 'Margherita Pizza', ar: 'بيتزا مارغريتا' },
     description: {
       en: 'Classic Italian pizza with San Marzano tomatoes, fresh mozzarella, and basil',
       ar: 'بيتزا إيطالية كلاسيكية مع طماطم سان مارزانو، موتزاريلا طازجة، وريحان',
     },
-    price: 12,
-    currency: 'USD',
+    price: { usd: 12, syp: 120000 },
     image: '/images/image-1.webp',
-    category: { en: 'Pizza', ar: 'بيتزا' },
     dietaryInfo: ['vegetarian'],
+    allergens: { en: ['Gluten', 'Dairy'], ar: ['غلوتين', 'ألبان'] },
+    ingredients: { en: ['Tomato', 'Mozzarella', 'Basil'], ar: ['طماطم', 'موتزاريلا', 'ريحان'] },
     isAvailable: true,
+    isPopular: true,
     isFeatured: true,
+    order: 5,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
   {
     _id: '6',
-    venueId: '4', // Club Burger House
-    categoryId: '6',
+    venue: '4', // Club Burger House
+    category: { _id: '6', name: { en: 'Burgers', ar: 'برجر' }, venue: '4', order: 6, isActive: true, createdAt: '', updatedAt: '' },
     name: { en: 'Classic Club Burger', ar: 'برجر النادي الكلاسيكي' },
     description: {
       en: 'Premium beef patty with cheddar, lettuce, tomato, and our signature sauce',
       ar: 'لحم بقري فاخر مع شيدر، خس، طماطم، وصلصتنا المميزة',
     },
-    price: 14,
-    currency: 'USD',
+    price: { usd: 14, syp: 140000 },
     image: '/images/image-2.webp',
-    category: { en: 'Burgers', ar: 'برجر' },
     dietaryInfo: [],
+    allergens: { en: ['Gluten'], ar: ['غلوتين'] },
+    ingredients: { en: ['Beef', 'Cheddar'], ar: ['لحم بقري', 'شيدر'] },
     isAvailable: true,
+    isPopular: true,
     isFeatured: true,
+    order: 6,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
   {
     _id: '7',
-    venueId: '5', // Morning Bakery
-    categoryId: '7',
+    venue: '5', // Morning Bakery
+    category: { _id: '7', name: { en: 'Sweets', ar: 'حلويات' }, venue: '5', order: 7, isActive: true, createdAt: '', updatedAt: '' },
     name: { en: 'Baklava Assortment', ar: 'تشكيلة بقلاوة' },
     description: {
       en: 'Traditional Syrian baklava with pistachios, walnuts, and honey syrup',
       ar: 'بقلاوة سورية تقليدية مع الفستق، الجوز، وشراب العسل',
     },
-    price: 8,
-    currency: 'USD',
+    price: { usd: 8, syp: 80000 },
     image: '/images/image-3.webp',
-    category: { en: 'Sweets', ar: 'حلويات' },
     dietaryInfo: ['vegetarian'],
+    allergens: { en: ['Nuts'], ar: ['مكسرات'] },
+    ingredients: { en: ['Pistachio', 'Walnut', 'Honey'], ar: ['فستق', 'جوز', 'عسل'] },
     isAvailable: true,
+    isPopular: true,
     isFeatured: true,
+    order: 7,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
   {
     _id: '8',
-    venueId: '6', // Fresh Juice Bar
-    categoryId: '8',
+    venue: '6', // Fresh Juice Bar
+    category: { _id: '8', name: { en: 'Smoothies', ar: 'سموذي' }, venue: '6', order: 8, isActive: true, createdAt: '', updatedAt: '' },
     name: { en: 'Green Detox Smoothie', ar: 'سموذي ديتوكس الأخضر' },
     description: {
       en: 'Spinach, kale, banana, pineapple, and coconut water blend',
       ar: 'مزيج من السبانخ، الكرنب، الموز، الأناناس، وماء جوز الهند',
     },
-    price: 7,
-    currency: 'USD',
+    price: { usd: 7, syp: 70000 },
     image: '/images/image-4.webp',
-    category: { en: 'Smoothies', ar: 'سموذي' },
     dietaryInfo: ['vegan', 'gluten-free'],
+    allergens: { en: [], ar: [] },
+    ingredients: { en: ['Spinach', 'Kale', 'Banana'], ar: ['سبانخ', 'كرنب', 'موز'] },
     isAvailable: true,
+    isPopular: false,
     isFeatured: false,
+    order: 8,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
@@ -193,20 +201,27 @@ export function VenueMenu({ venueId, locale }: VenueMenuProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   // Filter menu items by venue
-  const venueItems = mockMenuItems.filter((item) => item.venueId === venueId);
+  const venueItems = mockMenuItems.filter((item) => {
+    const itemVenue = typeof item.venue === 'string' ? item.venue : item.venue._id;
+    return itemVenue === venueId;
+  });
 
   // Get unique categories for this venue
   const categories = Array.from(
-    new Set(venueItems.map((item) => item.category[locale as 'en' | 'ar']))
+    new Set(venueItems.map((item) => {
+      if (typeof item.category === 'string') return item.category;
+      return item.category.name[locale as 'en' | 'ar'];
+    }))
   );
 
   // Filter by category
   const filteredItems =
     selectedCategory === 'all'
       ? venueItems
-      : venueItems.filter(
-          (item) => item.category[locale as 'en' | 'ar'] === selectedCategory
-        );
+      : venueItems.filter((item) => {
+          const itemCategory = typeof item.category === 'string' ? item.category : item.category.name[locale as 'en' | 'ar'];
+          return itemCategory === selectedCategory;
+        });
 
   const categoryIcons: Record<string, any> = {
     'Main Courses': Utensils,

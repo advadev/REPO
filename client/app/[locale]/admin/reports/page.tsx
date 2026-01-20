@@ -125,9 +125,9 @@ export default function ReportsPage({ params }: { params: Promise<{ locale: stri
       return acc;
     }, {} as Record<string, number>);
 
-    // Event category breakdown
+    // Event category breakdown (by status instead, since Event doesn't have category)
     const eventCategories = events.reduce((acc, e) => {
-      acc[e.category] = (acc[e.category] || 0) + 1;
+      acc[e.status] = (acc[e.status] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
 

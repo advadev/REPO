@@ -246,24 +246,14 @@ export function FacilityModal({
               </h3>
             </div>
             <div className="flex flex-wrap gap-3">
-              {(() => {
-                const amenitiesData = facility.amenities[locale as 'en' | 'ar'];
-                // Handle if amenities is already an array
-                const amenitiesArray = Array.isArray(amenitiesData)
-                  ? amenitiesData
-                  : typeof amenitiesData === 'string'
-                    ? amenitiesData.split(',')
-                    : [];
-
-                return amenitiesArray.map((amenity: string, i: number) => (
-                  <span
-                    key={i}
-                    className="inline-flex items-center px-4 py-2 bg-sage-50 border border-sage-200 text-forest-700 text-sm font-medium rounded-xl hover:bg-sage-100 transition-colors"
-                  >
-                    {typeof amenity === 'string' ? amenity.trim() : amenity}
-                  </span>
-                ));
-              })()}
+              {facility.amenities?.[locale as 'en' | 'ar']?.map((amenity: string, i: number) => (
+                <span
+                  key={i}
+                  className="inline-flex items-center px-4 py-2 bg-sage-50 border border-sage-200 text-forest-700 text-sm font-medium rounded-xl hover:bg-sage-100 transition-colors"
+                >
+                  {amenity.trim()}
+                </span>
+              ))}
             </div>
           </div>
         )}

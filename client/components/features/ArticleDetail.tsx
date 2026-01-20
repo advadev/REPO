@@ -46,8 +46,8 @@ export function ArticleDetail({ slug, locale }: Props) {
   useEffect(() => {
     const fetchArticle = async () => {
       try {
-        const response = await api.get(`/articles/slug/${locale}/${slug}`);
-        setArticle(response.data.data);
+        const response = await api.get<Article>(`/articles/slug/${locale}/${slug}`);
+        setArticle(response);
       } catch (error) {
         console.error('Failed to fetch article:', error);
         setError(true);

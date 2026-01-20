@@ -123,16 +123,16 @@ export default function SubscriptionsPage({
             : 'Manage newsletter subscribers'
         }
         icon={<Mail className="w-7 h-7 text-white" />}
-      action={
-        <Button
-          onClick={handleExport}
-          className="bg-gradient-to-r from-sage-500 to-forest-600 hover:from-sage-600 hover:to-forest-700 text-white"
-        >
-          <Download className="w-5 h-5" />
-          {locale === 'ar' ? 'تصدير CSV' : 'Export CSV'}
-        </Button>
-      }
-    >
+      >
+        <div className="mb-6 flex justify-end">
+          <Button
+            onClick={handleExport}
+            className="bg-gradient-to-r from-sage-500 to-forest-600 hover:from-sage-600 hover:to-forest-700 text-white"
+          >
+            <Download className="w-5 h-5" />
+            {locale === 'ar' ? 'تصدير CSV' : 'Export CSV'}
+          </Button>
+        </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

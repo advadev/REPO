@@ -253,7 +253,6 @@ function StaffDashboardContent() {
             <AdminStatCard
               title={locale === 'ar' ? 'إيرادات اليوم' : "Today's Income"}
               value={`$${stats.today.total.toLocaleString()}`}
-              subtitle={`${stats.today.totalSyp.toLocaleString()} ${locale === 'ar' ? 'ل.س' : 'SYP'}`}
               icon={DollarSign}
               gradient="blue"
               delay={0.1}
@@ -265,7 +264,6 @@ function StaffDashboardContent() {
             <AdminStatCard
               title={locale === 'ar' ? 'المتوسط اليومي' : 'Daily Average'}
               value={`$${Math.round(stats.dailyAverage).toLocaleString()}`}
-              subtitle={locale === 'ar' ? 'آخر 7 أيام' : 'Last 7 days'}
               icon={Activity}
               gradient="purple"
               delay={0.2}
@@ -273,7 +271,6 @@ function StaffDashboardContent() {
             <AdminStatCard
               title={locale === 'ar' ? 'هذا الأسبوع' : 'This Week'}
               value={`$${stats.week.total.toLocaleString()}`}
-              subtitle={`${stats.week.count} ${locale === 'ar' ? 'سجل' : 'submissions'}`}
               icon={TrendingUp}
               gradient="green"
               delay={0.3}
@@ -281,7 +278,6 @@ function StaffDashboardContent() {
             <AdminStatCard
               title={locale === 'ar' ? 'هذا الشهر' : 'This Month'}
               value={`$${stats.month.total.toLocaleString()}`}
-              subtitle={`${stats.month.count} ${locale === 'ar' ? 'سجل' : 'submissions'}`}
               icon={Calendar}
               gradient="orange"
               delay={0.4}

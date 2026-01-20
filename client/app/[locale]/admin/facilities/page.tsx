@@ -331,7 +331,6 @@ function FacilityFormModal({
     description: { en: '', ar: '' },
     images: [],
     thumbnail: '',
-    pricing: { en: '', ar: '' },
     operatingHours: {},
     amenities: { en: [], ar: [] },
     isActive: true,
@@ -347,7 +346,6 @@ function FacilityFormModal({
         description: facility.description || { en: '', ar: '' },
         images: facility.images || [],
         thumbnail: facility.thumbnail || '',
-        pricing: facility.pricing || { en: '', ar: '' },
         operatingHours: facility.operatingHours || {},
         amenities: facility.amenities || { en: [], ar: [] },
         isActive: facility.isActive ?? true,
@@ -361,7 +359,6 @@ function FacilityFormModal({
         description: { en: '', ar: '' },
         images: [],
         thumbnail: '',
-        pricing: { en: '', ar: '' },
         operatingHours: {},
         amenities: { en: [], ar: [] },
         isActive: true,
@@ -551,7 +548,7 @@ function FacilityFormModal({
                     </div>
 
                     {/* Upload Button */}
-                    {formData.images.length < 5 && (
+                    {(formData.images?.length ?? 0) < 5 && (
                       <ImageUpload
                         value={formData.images || []}
                         onChange={(value) => {
@@ -566,14 +563,14 @@ function FacilityFormModal({
                         multiple
                         maxFiles={5}
                         folder="facilities"
-                        description={locale === 'ar' ? `${formData.images.length} / 5 صور` : `${formData.images.length} / 5 images`}
+                        description={locale === 'ar' ? `${formData.images?.length ?? 0} / 5 صور` : `${formData.images?.length ?? 0} / 5 images`}
                       />
                     )}
 
                     {/* Image Grid with Thumbnail Selection */}
-                    {formData.images.length > 0 && (
+                    {(formData.images?.length ?? 0) > 0 && (
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {formData.images.map((imageUrl, index) => {
+                        {(formData.images || []).map((imageUrl, index) => {
                           const isThumbnail = formData.thumbnail === imageUrl;
 
                           return (
@@ -613,7 +610,7 @@ function FacilityFormModal({
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    const newImages = formData.images.filter((_, i) => i !== index);
+                                    const newImages = (formData.images || []).filter((_, i) => i !== index);
                                     setFormData({
                                       ...formData,
                                       images: newImages,
@@ -634,7 +631,7 @@ function FacilityFormModal({
                     )}
 
                     {/* Helper Text */}
-                    {formData.images.length > 0 && !formData.thumbnail && (
+                    {(formData.images?.length ?? 0) > 0 && !formData.thumbnail && (
                       <p className="text-sm text-yellow-400 flex items-center gap-2">
                         <ImageIcon className="w-4 h-4" />
                         {locale === 'ar'
@@ -675,10 +672,10 @@ function FacilityFormModal({
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const newAmenities = formData.amenities.en.filter((_: string, i: number) => i !== index);
+                                  const newAmenities = (formData.amenities?.en || []).filter((_: string, i: number) => i !== index);
                                   setFormData({
                                     ...formData,
-                                    amenities: { ...formData.amenities, en: newAmenities }
+                                    amenities: { en: newAmenities, ar: formData.amenities?.ar || [] }
                                   });
                                 }}
                                 className="hover:text-red-400 transition-colors"
@@ -703,8 +700,8 @@ function FacilityFormModal({
                               setFormData({
                                 ...formData,
                                 amenities: {
-                                  ...formData.amenities,
-                                  en: [...currentAmenities, value]
+                                  en: [...currentAmenities, value],
+                                  ar: formData.amenities?.ar || []
                                 }
                               });
                               e.currentTarget.value = '';
@@ -734,10 +731,10 @@ function FacilityFormModal({
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const newAmenities = formData.amenities.ar.filter((_: string, i: number) => i !== index);
+                                  const newAmenities = (formData.amenities?.ar || []).filter((_: string, i: number) => i !== index);
                                   setFormData({
                                     ...formData,
-                                    amenities: { ...formData.amenities, ar: newAmenities }
+                                    amenities: { en: formData.amenities?.en || [], ar: newAmenities }
                                   });
                                 }}
                                 className="hover:text-red-400 transition-colors"
@@ -763,7 +760,7 @@ function FacilityFormModal({
                               setFormData({
                                 ...formData,
                                 amenities: {
-                                  ...formData.amenities,
+                                  en: formData.amenities?.en || [],
                                   ar: [...currentAmenities, value]
                                 }
                               });

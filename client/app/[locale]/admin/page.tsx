@@ -85,7 +85,7 @@ function AdminContent() {
 
     // Subscriptions stats
     const totalSubscriptions = subscriptions.length;
-    const activeSubscriptions = subscriptions.filter((s) => s.status === 'active').length;
+    const activeSubscriptions = subscriptions.filter((s) => s.isActive).length;
     const recentSubscriptions = subscriptions.filter((s) => isAfter(new Date(s.createdAt), thirtyDaysAgo)).length;
     const previousSubscriptions = subscriptions.filter(
       (s) =>

@@ -25,7 +25,7 @@ const mockVenues = [
       ar: 'يومياً: 12:00 ظهراً - 11:00 مساءً',
     },
     location: { en: 'Main Building - Ground Floor', ar: 'المبنى الرئيسي - الطابق الأرضي' },
-    phone: '+963 21 123 4567',
+    contactInfo: { phone: '+963 21 123 4567' },
   },
   {
     _id: '2',
@@ -43,7 +43,7 @@ const mockVenues = [
       ar: 'يومياً: 7:00 صباحاً - 10:00 مساءً',
     },
     location: { en: 'Main Building - First Floor', ar: 'المبنى الرئيسي - الطابق الأول' },
-    phone: '+963 21 123 4568',
+    contactInfo: { phone: '+963 21 123 4568' },
   },
   {
     _id: '3',
@@ -61,7 +61,7 @@ const mockVenues = [
       ar: 'يومياً: 11:00 صباحاً - 11:00 مساءً',
     },
     location: { en: 'Food Court Area', ar: 'منطقة مطاعم الوجبات السريعة' },
-    phone: '+963 21 123 4569',
+    contactInfo: { phone: '+963 21 123 4569' },
   },
   {
     _id: '4',
@@ -79,7 +79,7 @@ const mockVenues = [
       ar: 'يومياً: 11:00 صباحاً - 10:00 مساءً',
     },
     location: { en: 'Food Court Area', ar: 'منطقة مطاعم الوجبات السريعة' },
-    phone: '+963 21 123 4570',
+    contactInfo: { phone: '+963 21 123 4570' },
   },
   {
     _id: '5',
@@ -97,7 +97,7 @@ const mockVenues = [
       ar: 'يومياً: 6:00 صباحاً - 9:00 مساءً',
     },
     location: { en: 'Main Entrance Lobby', ar: 'ردهة المدخل الرئيسي' },
-    phone: '+963 21 123 4571',
+    contactInfo: { phone: '+963 21 123 4571' },
   },
   {
     _id: '6',
@@ -115,7 +115,7 @@ const mockVenues = [
       ar: 'يومياً: 7:00 صباحاً - 8:00 مساءً',
     },
     location: { en: 'Sports Complex', ar: 'مجمع الألعاب الرياضية' },
-    phone: '+963 21 123 4572',
+    contactInfo: { phone: '+963 21 123 4572' },
   },
 ];
 
@@ -180,10 +180,12 @@ export default async function VenueMenuPage({
         <div className="relative z-10 w-full pb-12 md:pb-16">
           <div className="container mx-auto px-4">
             {/* Cuisine Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-sage-500/20 backdrop-blur-sm border border-sage-300/30 rounded-full text-sage-200 text-sm font-semibold mb-4 shadow-lg">
-              <UtensilsCrossed className="w-4 h-4" />
-              {venue.cuisine[locale as 'en' | 'ar']}
-            </div>
+            {venue.cuisine && (
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-sage-500/20 backdrop-blur-sm border border-sage-300/30 rounded-full text-sage-200 text-sm font-semibold mb-4 shadow-lg">
+                <UtensilsCrossed className="w-4 h-4" />
+                {venue.cuisine[locale as 'en' | 'ar']}
+              </div>
+            )}
 
             <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-cream-50 mb-3 leading-tight">
               {venue.name[locale as 'en' | 'ar']}
@@ -239,43 +241,43 @@ export default async function VenueMenuPage({
                         </span>
                       </div>
                       <p className="text-forest-700 text-sm leading-relaxed">
-                        {venue.operatingHours[locale as 'en' | 'ar']}
+                        {venue.operatingHours && typeof venue.operatingHours === 'object' && venue.operatingHours !== null
+                          ? (() => {
+                              const today = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+                              const todayHours = (venue.operatingHours as Record<string, { open: string; close: string; closed: boolean }>)[today];
+                              if (todayHours && typeof todayHours === 'object' && !todayHours.closed) {
+                                return `${todayHours.open} - ${todayHours.close}`;
+                              }
+                              return locale === 'ar' ? 'مغلق اليوم' : 'Closed today';
+                            })()
+                          : (
+                            locale === 'ar' ? 'غير متاح' : 'Not available'
+                          )}
                       </p>
                     </div>
                   </div>
 
-                  {/* Location */}
-                  <div className="flex items-start gap-3">
-                    <div className="p-2.5 bg-sage-100 rounded-xl flex-shrink-0">
-                      <MapPin className="w-5 h-5 text-sage-600" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-forest-900 mb-1">
-                        {locale === 'ar' ? 'الموقع' : 'Location'}
-                      </p>
-                      <p className="text-forest-700 text-sm leading-relaxed">
-                        {venue.location[locale as 'en' | 'ar']}
-                      </p>
-                    </div>
-                  </div>
+                  {/* Location - Venues don't have location property, skip this section */}
 
-                  {/* Phone */}
-                  <div className="flex items-start gap-3">
-                    <div className="p-2.5 bg-sage-100 rounded-xl flex-shrink-0">
-                      <Phone className="w-5 h-5 text-sage-600" />
+                  {/* Phone - Only show if venue has contact info */}
+                  {venue.contactInfo?.phone && (
+                    <div className="flex items-start gap-3">
+                      <div className="p-2.5 bg-sage-100 rounded-xl flex-shrink-0">
+                        <Phone className="w-5 h-5 text-sage-600" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-semibold text-forest-900 mb-1">
+                          {locale === 'ar' ? 'الهاتف' : 'Phone'}
+                        </p>
+                        <a
+                          href={`tel:${venue.contactInfo.phone}`}
+                          className="text-forest-700 text-sm hover:text-sage-600 transition-colors font-medium"
+                        >
+                          {venue.contactInfo.phone}
+                        </a>
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-forest-900 mb-1">
-                        {locale === 'ar' ? 'الهاتف' : 'Phone'}
-                      </p>
-                      <a
-                        href={`tel:${venue.phone}`}
-                        className="text-forest-700 text-sm hover:text-sage-600 transition-colors font-medium"
-                      >
-                        {venue.phone}
-                      </a>
-                    </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* Contact Info */}

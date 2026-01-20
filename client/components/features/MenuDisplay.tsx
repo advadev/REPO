@@ -24,7 +24,9 @@ const mockVenues: Venue[] = [
     cuisine: { en: 'Syrian & International', ar: 'سوري وعالمي' },
     operatingHours: {},
     isActive: true,
-    order: 1
+    order: 1,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '2',
@@ -39,7 +41,9 @@ const mockVenues: Venue[] = [
     cuisine: { en: 'Coffee & Pastries', ar: 'قهوة ومعجنات' },
     operatingHours: {},
     isActive: true,
-    order: 2
+    order: 2,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '3',
@@ -54,7 +58,9 @@ const mockVenues: Venue[] = [
     cuisine: { en: 'Italian Pizza', ar: 'بيتزا إيطالية' },
     operatingHours: {},
     isActive: true,
-    order: 3
+    order: 3,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '4',
@@ -69,7 +75,9 @@ const mockVenues: Venue[] = [
     cuisine: { en: 'American Burgers', ar: 'برجر أمريكي' },
     operatingHours: {},
     isActive: true,
-    order: 4
+    order: 4,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '5',
@@ -84,7 +92,9 @@ const mockVenues: Venue[] = [
     cuisine: { en: 'Bakery & Sweets', ar: 'مخبوزات وحلويات' },
     operatingHours: {},
     isActive: true,
-    order: 5
+    order: 5,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     _id: '6',
@@ -99,7 +109,9 @@ const mockVenues: Venue[] = [
     cuisine: { en: 'Fresh Juices', ar: 'عصائر طازجة' },
     operatingHours: {},
     isActive: true,
-    order: 6
+    order: 6,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
 ];
 
@@ -108,99 +120,109 @@ const mockMenuItems: MenuItem[] = [
   // Restaurant items
   {
     _id: '1',
-    venueId: '1',
-    categoryId: 'appetizers',
+    category: '1',
+    venue: '1',
     name: { en: 'Hummus Deluxe', ar: 'حمص فاخر' },
     description: {
       en: 'Traditional Lebanese hummus topped with pine nuts and olive oil',
       ar: 'حمص لبناني تقليدي مع الصنوبر وزيت الزيتون'
     },
-    price: 8,
-    currency: 'USD',
+    price: { usd: 8, syp: 80000 },
     image: '/images/image-2.webp',
     isAvailable: true,
+    isPopular: false,
     isFeatured: true,
     dietaryInfo: ['vegetarian', 'vegan'],
-    allergens: { en: 'Sesame', ar: 'سمسم' },
+    allergens: { en: ['Sesame'], ar: ['سمسم'] },
+    ingredients: { en: ['Chickpeas', 'Tahini'], ar: ['حمص', 'طحينة'] },
+    order: 1,
     createdAt: '',
     updatedAt: ''
   },
   {
     _id: '2',
-    venueId: '1',
-    categoryId: 'mains',
+    category: '2',
+    venue: '1',
     name: { en: 'Grilled Lamb Chops', ar: 'ريش غنم مشوية' },
     description: {
       en: 'Tender lamb chops marinated in Middle Eastern spices',
       ar: 'ريش الغنم الطرية متبلة بالتوابل الشرقية'
     },
-    price: 35,
-    currency: 'USD',
+    price: { usd: 35, syp: 350000 },
     image: '/images/image-1.webp',
     isAvailable: true,
+    isPopular: false,
     isFeatured: true,
     dietaryInfo: ['halal'],
-    allergens: { en: 'None', ar: 'لا يوجد' },
+    allergens: { en: [], ar: [] },
+    ingredients: { en: ['Lamb'], ar: ['لحم غنم'] },
+    order: 2,
     createdAt: '',
     updatedAt: ''
   },
   // Cafe items
   {
     _id: '3',
-    venueId: '2',
-    categoryId: 'coffee',
+    category: '3',
+    venue: '2',
     name: { en: 'Turkish Coffee', ar: 'قهوة تركية' },
     description: {
       en: 'Traditional Turkish coffee served with cardamom',
       ar: 'قهوة تركية تقليدية تقدم مع الهيل'
     },
-    price: 4,
-    currency: 'USD',
+    price: { usd: 4, syp: 40000 },
     image: '/images/image-3.webp',
     isAvailable: true,
+    isPopular: true,
     isFeatured: true,
     dietaryInfo: [],
-    allergens: { en: 'None', ar: 'لا يوجد' },
+    allergens: { en: [], ar: [] },
+    ingredients: { en: ['Coffee', 'Cardamom'], ar: ['قهوة', 'هيل'] },
+    order: 3,
     createdAt: '',
     updatedAt: ''
   },
   // Pizza items
   {
     _id: '4',
-    venueId: '3',
-    categoryId: 'pizzas',
+    category: '4',
+    venue: '3',
     name: { en: 'Margherita Pizza', ar: 'بيتزا مارغريتا' },
     description: {
       en: 'Classic Italian pizza with fresh mozzarella and basil',
       ar: 'بيتزا إيطالية كلاسيكية مع جبنة موتزاريلا طازجة والريحان'
     },
-    price: 15,
-    currency: 'USD',
+    price: { usd: 15, syp: 150000 },
     image: '/images/image-4.webp',
     isAvailable: true,
+    isPopular: true,
     isFeatured: true,
     dietaryInfo: ['vegetarian'],
-    allergens: { en: 'Gluten, Dairy', ar: 'غلوتين، ألبان' },
+    allergens: { en: ['Gluten', 'Dairy'], ar: ['غلوتين', 'ألبان'] },
+    ingredients: { en: ['Mozzarella', 'Basil', 'Tomato'], ar: ['موتزاريلا', 'ريحان', 'طماطم'] },
+    order: 4,
     createdAt: '',
     updatedAt: ''
   },
   // Burger items
   {
     _id: '5',
-    venueId: '4',
-    categoryId: 'burgers',
+    category: '5',
+    venue: '4',
     name: { en: 'Classic Beef Burger', ar: 'برجر لحم بقري كلاسيكي' },
     description: {
       en: 'Premium beef patty with lettuce, tomato, and special sauce',
       ar: 'شريحة لحم بقري فاخرة مع الخس والطماطم والصلصة الخاصة'
     },
-    price: 12,
-    currency: 'USD',
+    price: { usd: 12, syp: 120000 },
     image: '/images/image-1.webp',
     isAvailable: true,
+    isPopular: false,
     isFeatured: true,
     dietaryInfo: [],
-    allergens: { en: 'Gluten, Dairy', ar: 'غلوتين، ألبان' },
+    allergens: { en: ['Gluten', 'Dairy'], ar: ['غلوتين', 'ألبان'] },
+    ingredients: { en: ['Beef', 'Lettuce', 'Tomato'], ar: ['لحم بقري', 'خس', 'طماطم'] },
+    order: 5,
     createdAt: '',
     updatedAt: ''
   },

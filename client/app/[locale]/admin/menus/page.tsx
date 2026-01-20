@@ -47,10 +47,10 @@ interface CategoryFormModalProps {
 
 function CategoryFormModal({ isOpen, onClose, category, locale, onSuccess }: CategoryFormModalProps) {
   const [formData, setFormData] = useState<MenuCategoryFormData>({
+    venue: '',
     name: { en: '', ar: '' },
-    slug: '',
     description: { en: '', ar: '' },
-    displayOrder: 0,
+    order: 0,
     isActive: true,
   });
 
@@ -61,20 +61,19 @@ function CategoryFormModal({ isOpen, onClose, category, locale, onSuccess }: Cat
   useEffect(() => {
     if (category) {
       setFormData({
+        venue: typeof category.venue === 'string' ? category.venue : category.venue._id,
         name: category.name,
-        slug: category.slug,
         description: category.description || { en: '', ar: '' },
-        displayOrder: category.displayOrder,
+        order: category.order,
         isActive: category.isActive,
-        image: category.image || '',
       });
     } else {
       // Reset for new category
       setFormData({
+        venue: '',
         name: { en: '', ar: '' },
-        slug: '',
         description: { en: '', ar: '' },
-        displayOrder: 0,
+        order: 0,
         isActive: true,
       });
     }
@@ -157,19 +156,6 @@ function CategoryFormModal({ isOpen, onClose, category, locale, onSuccess }: Cat
               </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-semibold text-cream-50 mb-2">
-                {locale === 'ar' ? 'المعرف' : 'Slug'}
-              </label>
-              <input
-                type="text"
-                value={formData.slug}
-                onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                placeholder="e.g., appetizers"
-                className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors"
-                required
-              />
-            </div>
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
@@ -197,24 +183,14 @@ function CategoryFormModal({ isOpen, onClose, category, locale, onSuccess }: Cat
               </div>
             </div>
 
-            {/* Image Upload */}
-            <ImageUpload
-              value={formData.image || ''}
-              onChange={(value) => setFormData({ ...formData, image: typeof value === 'string' ? value : value[0] })}
-              multiple={false}
-              folder="menu-categories"
-              label={locale === 'ar' ? 'صورة الفئة' : 'Category Image'}
-              description={locale === 'ar' ? 'قم بتحميل صورة الفئة' : 'Upload category image'}
-            />
-
             <div>
               <label className="block text-sm font-semibold text-cream-50 mb-2">
-                {locale === 'ar' ? 'ترتيب العرض' : 'Display Order'}
+                {locale === 'ar' ? 'ترتيب العرض' : 'Order'}
               </label>
               <input
                 type="number"
-                value={formData.displayOrder}
-                onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })}
+                value={formData.order || 0}
+                onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
                 className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors"
               />
             </div>
@@ -267,16 +243,15 @@ interface ItemFormModalProps {
 function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }: ItemFormModalProps) {
   const [formData, setFormData] = useState<MenuItemFormData>({
     name: { en: '', ar: '' },
-    slug: '',
     description: { en: '', ar: '' },
     category: '',
+    venue: '',
     price: { usd: 0, syp: 0 },
-    allergens: [],
-    isVegetarian: false,
-    isVegan: false,
-    isGlutenFree: false,
+    allergens: { en: [], ar: [] },
+    ingredients: { en: [], ar: [] },
+    dietaryInfo: [],
     isAvailable: true,
-    displayOrder: 0,
+    order: 0,
   });
 
   const createMutation = useCreateMenuItem();
@@ -287,32 +262,30 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
     if (item) {
       setFormData({
         name: item.name,
-        slug: item.slug,
         description: item.description || { en: '', ar: '' },
         category: typeof item.category === 'string' ? item.category : item.category._id,
+        venue: typeof item.venue === 'string' ? item.venue : item.venue._id,
         price: item.price,
-        allergens: item.allergens,
-        isVegetarian: item.isVegetarian,
-        isVegan: item.isVegan,
-        isGlutenFree: item.isGlutenFree,
+        allergens: item.allergens || { en: [], ar: [] },
+        ingredients: item.ingredients || { en: [], ar: [] },
+        dietaryInfo: item.dietaryInfo || [],
         isAvailable: item.isAvailable,
-        displayOrder: item.displayOrder,
+        order: item.order,
         image: item.image || '',
       });
     } else {
       // Reset for new item
       setFormData({
         name: { en: '', ar: '' },
-        slug: '',
         description: { en: '', ar: '' },
         category: '',
+        venue: '',
         price: { usd: 0, syp: 0 },
-        allergens: [],
-        isVegetarian: false,
-        isVegan: false,
-        isGlutenFree: false,
+        allergens: { en: [], ar: [] },
+        ingredients: { en: [], ar: [] },
+        dietaryInfo: [],
         isAvailable: true,
-        displayOrder: 0,
+        order: 0,
       });
     }
   }, [item]);
@@ -397,19 +370,6 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
 
             {/* Slug & Category */}
             <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-semibold text-cream-50 mb-2">
-                  {locale === 'ar' ? 'المعرف' : 'Slug'}
-                </label>
-                <input
-                  type="text"
-                  value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  placeholder="e.g., grilled-chicken"
-                  className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors"
-                  required
-                />
-              </div>
               <div>
                 <label className="block text-sm font-semibold text-cream-50 mb-2">
                   {locale === 'ar' ? 'الفئة' : 'Category'}
@@ -497,15 +457,15 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
               </div>
             </div>
 
-            {/* Display Order */}
+            {/* Order */}
             <div>
               <label className="block text-sm font-semibold text-cream-50 mb-2">
-                {locale === 'ar' ? 'ترتيب العرض' : 'Display Order'}
+                {locale === 'ar' ? 'ترتيب العرض' : 'Order'}
               </label>
               <input
                 type="number"
-                value={formData.displayOrder}
-                onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })}
+                value={formData.order || 0}
+                onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
                 className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors"
               />
             </div>
@@ -519,8 +479,14 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
-                    checked={formData.isVegetarian}
-                    onChange={(e) => setFormData({ ...formData, isVegetarian: e.target.checked })}
+                    checked={formData.dietaryInfo?.includes('vegetarian') || false}
+                    onChange={(e) => {
+                      const current = formData.dietaryInfo || [];
+                      const updated: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[] = e.target.checked
+                        ? [...current, 'vegetarian']
+                        : current.filter((d) => d !== 'vegetarian') as ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
+                      setFormData({ ...formData, dietaryInfo: updated });
+                    }}
                     className="w-5 h-5 rounded border-cream-200/20 bg-forest-800/50 text-sage-600 focus:ring-sage-500"
                   />
                   <span className="text-cream-50">{locale === 'ar' ? 'نباتي' : 'Vegetarian'}</span>
@@ -528,8 +494,14 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
-                    checked={formData.isVegan}
-                    onChange={(e) => setFormData({ ...formData, isVegan: e.target.checked })}
+                    checked={formData.dietaryInfo?.includes('vegan') || false}
+                    onChange={(e) => {
+                      const current = formData.dietaryInfo || [];
+                      const updated: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[] = e.target.checked
+                        ? [...current, 'vegan']
+                        : current.filter((d) => d !== 'vegan') as ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
+                      setFormData({ ...formData, dietaryInfo: updated });
+                    }}
                     className="w-5 h-5 rounded border-cream-200/20 bg-forest-800/50 text-sage-600 focus:ring-sage-500"
                   />
                   <span className="text-cream-50">{locale === 'ar' ? 'نباتي صرف' : 'Vegan'}</span>
@@ -537,8 +509,14 @@ function ItemFormModal({ isOpen, onClose, item, categories, locale, onSuccess }:
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
-                    checked={formData.isGlutenFree}
-                    onChange={(e) => setFormData({ ...formData, isGlutenFree: e.target.checked })}
+                    checked={formData.dietaryInfo?.includes('gluten-free') || false}
+                    onChange={(e) => {
+                      const current = formData.dietaryInfo || [];
+                      const updated: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[] = e.target.checked
+                        ? [...current, 'gluten-free']
+                        : current.filter((d) => d !== 'gluten-free') as ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
+                      setFormData({ ...formData, dietaryInfo: updated });
+                    }}
                     className="w-5 h-5 rounded border-cream-200/20 bg-forest-800/50 text-sage-600 focus:ring-sage-500"
                   />
                   <span className="text-cream-50">{locale === 'ar' ? 'خالي من الجلوتين' : 'Gluten Free'}</span>
@@ -930,9 +908,7 @@ export default function MenusPage({ params }: { params: Promise<{ locale: string
                           <span className="font-bold text-cream-50">{item.price.syp.toLocaleString()} ل.س</span>
                         </>
                       ) : (
-                        <span className="font-bold text-cream-50">
-                          {typeof item.price === 'number' ? `$${item.price.toFixed(2)}` : 'N/A'}
-                        </span>
+                        <span className="font-bold text-cream-50">N/A</span>
                       )}
                     </div>
                     <div className="text-xs text-cream-200">
@@ -946,19 +922,19 @@ export default function MenusPage({ params }: { params: Promise<{ locale: string
 
                   {/* Dietary Badges */}
                   <div className="flex flex-wrap gap-1.5 mb-4">
-                    {item.isVegetarian && (
+                    {item.dietaryInfo?.includes('vegetarian') && (
                       <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500/20 text-green-400 border border-green-500/30 rounded-lg text-xs">
                         <Leaf className="w-3 h-3" />
                         {locale === 'ar' ? 'نباتي' : 'Veg'}
                       </span>
                     )}
-                    {item.isVegan && (
+                    {item.dietaryInfo?.includes('vegan') && (
                       <span className="inline-flex items-center gap-1 px-2 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-lg text-xs">
                         <Leaf className="w-3 h-3" />
                         {locale === 'ar' ? 'نباتي صرف' : 'Vegan'}
                       </span>
                     )}
-                    {item.isGlutenFree && (
+                    {item.dietaryInfo?.includes('gluten-free') && (
                       <span className="inline-flex items-center gap-1 px-2 py-1 bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-lg text-xs">
                         <Wheat className="w-3 h-3" />
                         {locale === 'ar' ? 'خالي من الجلوتين' : 'GF'}

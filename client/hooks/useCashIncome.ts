@@ -132,7 +132,8 @@ export function useVerifyCashIncome() {
   return useMutation({
     mutationFn: async (id: string) => {
       return await api.put<DailyCashIncome>(
-        `/cash-income/${id}/verify`
+        `/cash-income/${id}/verify`,
+        {}
       );
     },
     onSuccess: () => {

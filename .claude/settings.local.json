@@ -7,7 +7,8 @@
       "Bash(bash test-events.sh:*)",
       "Bash(node test-cloudinary.js)",
       "Bash(dir /s /b \"C:\\\\Users\\\\USER\\\\OneDrive\\\\Desktop\\\\FullStack Projects\\\\American Family Club\\\\client\\\\app\")",
-      "Bash(findstr:*)"
+      "Bash(findstr:*)",
+      "Bash(npm run build:*)"
     ],
     "deny": [],
     "ask": []

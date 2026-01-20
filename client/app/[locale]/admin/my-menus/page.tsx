@@ -53,13 +53,14 @@ export default function MyMenusPage({ params }: { params: Promise<{ locale: stri
   }, [user, allFacilities]);
 
   // Get allowed venue types based on assigned facilities
+  // Note: FacilityType and VenueType may differ, so we filter based on facility types
   const allowedVenueTypes = useMemo(() => {
-    return myFacilities.map(f => f.type);
+    return myFacilities.map(f => f.type as string);
   }, [myFacilities]);
 
   // Filter venues based on allowed types
   const myVenues = useMemo(() => {
-    return allVenues.filter(venue => allowedVenueTypes.includes(venue.type));
+    return allVenues.filter(venue => allowedVenueTypes.includes(venue.type as string));
   }, [allVenues, allowedVenueTypes]);
 
   // Filter categories and items for selected venue

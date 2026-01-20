@@ -54,6 +54,19 @@ export interface Facility {
     en: string[];
     ar: string[];
   };
+  location?: {
+    building?: string;
+    floor?: string;
+    coordinates?: {
+      lat?: number;
+      lng?: number;
+    };
+  };
+  contactInfo?: {
+    phone?: string;
+    email?: string;
+    extension?: string;
+  };
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -139,8 +152,8 @@ export interface MenuItem {
     syp: number;
   };
   image?: string;
-  ingredients?: BilingualText & { en: string[]; ar: string[] };
-  allergens?: BilingualText & { en: string[]; ar: string[] };
+  ingredients?: { en: string[]; ar: string[] };
+  allergens?: { en: string[]; ar: string[] };
   dietaryInfo?: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
   calories?: number;
   isAvailable: boolean;

@@ -188,8 +188,8 @@ export function exportToCSV<T extends Record<string, any>>(
         return '';
       }
 
-      if (typeof value === 'object' && value instanceof Date) {
-        return format(value, 'yyyy-MM-dd HH:mm');
+      if (typeof value === 'object' && value !== null && 'getTime' in value && typeof (value as any).getTime === 'function') {
+        return format(value as Date, 'yyyy-MM-dd HH:mm');
       }
 
       if (typeof value === 'object') {

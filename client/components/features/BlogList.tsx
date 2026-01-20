@@ -39,8 +39,8 @@ export function BlogList() {
   useEffect(() => {
     const fetchArticles = async () => {
       try {
-        const response = await api.get('/articles');
-        setArticles(response.data.data);
+        const response = await api.get<Article[]>('/articles');
+        setArticles(response);
       } catch (error) {
         console.error('Failed to fetch articles:', error);
       } finally {

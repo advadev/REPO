@@ -43,7 +43,7 @@ export function VenueCard({ venue, locale }: VenueCardProps) {
         {/* Image Section */}
         <div className="relative h-72 overflow-hidden">
           <Image
-            src={venue.thumbnail || venue.image}
+            src={venue.image}
             alt={venue.name[locale as 'en' | 'ar']}
             fill
             className="object-cover transition-transform duration-700 group-hover:scale-110"

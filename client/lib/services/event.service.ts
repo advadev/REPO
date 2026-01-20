@@ -4,21 +4,16 @@
  */
 
 import { api } from '../api';
-import type { Event, EventFormData, EventCategory } from '@/types';
+import type { Event, EventFormData } from '@/types';
 
 export const eventService = {
   /**
    * Get all events with optional filtering
    */
   async getAll(params?: {
-    category?: EventCategory;
     upcoming?: boolean;
   }): Promise<Event[]> {
     const queryParams: Record<string, string> = {};
-
-    if (params?.category) {
-      queryParams.category = params.category;
-    }
     if (params?.upcoming !== undefined) {
       queryParams.upcoming = params.upcoming.toString();
     }

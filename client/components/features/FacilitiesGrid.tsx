@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { FacilityCard } from './FacilityCard';
 import { FacilityModal } from './FacilityModal';
 import { useFacilities } from '@/hooks/useFacilities';
-import { Facility } from '@/types';
+import type { Facility, FacilityType } from '@/types';
 import { motion } from 'framer-motion';
 import { Grid3x3, DollarSign, Coffee, Utensils, Dumbbell, Waves, MoreHorizontal } from 'lucide-react';
 import { FacilitiesGridSkeleton } from '@/components/ui/skeletons';
@@ -18,7 +18,7 @@ export function FacilitiesGrid() {
 
   // Fetch facilities from backend API
   const { data: facilities = [], isLoading, error } = useFacilities(
-    selectedType === 'all' ? undefined : selectedType
+    selectedType === 'all' ? undefined : (selectedType as FacilityType | undefined)
   );
 
   const types = [
