@@ -1,30 +1,20 @@
 const asyncHandler = require('../utils/asyncHandler');
 const ErrorResponse = require('../utils/ErrorResponse');
-const { MenuItem, Venue, Facility } = require('../models');
+const { MenuItem, Facility } = require('../models');
 
 /**
- * Helper function to check if staff has access to a venue
- * Staff can access a venue if they have a facility assigned that matches the venue type
+ * Helper function to check if staff has access to a facility
  */
-const checkVenueAccess = async (user, venueId) => {
-  // Admin has access to all venues
+const checkFacilityAccess = (user, facilityId) => {
+  // Admin has access to all facilities
   if (user.role === 'admin') {
     return true;
   }
 
-  // Get the venue
-  const venue = await Venue.findById(venueId);
-  if (!venue) {
-    return false;
-  }
-
-  // Get staff's assigned facilities
-  const facilities = await Facility.find({
-    _id: { $in: user.assignedFacilities },
-  });
-
-  // Check if any assigned facility matches the venue type
-  const hasAccess = facilities.some(facility => facility.type === venue.type);
+  // Check if staff has this facility assigned
+  const hasAccess = user.assignedFacilities?.some(
+    (f) => f.toString() === facilityId.toString()
+  );
 
   return hasAccess;
 };
@@ -32,7 +22,7 @@ const checkVenueAccess = async (user, venueId) => {
 /**
  * @desc    Get all menu items (with pagination)
  * @route   GET /api/v1/menu-items
- * @query   page, limit, venue
+ * @query   page, limit, facility
  * @access  Public
  */
 const getMenuItems = asyncHandler(async (req, res, next) => {
@@ -42,19 +32,18 @@ const getMenuItems = asyncHandler(async (req, res, next) => {
 
   // Build filter
   const filter = {};
-  if (req.query.venue) {
-    filter.venue = req.query.venue;
+  if (req.query.facility) {
+    filter.facility = req.query.facility;
   }
 
   const [items, total] = await Promise.all([
     MenuItem.find(filter)
-      .populate('category', 'name')
-      .populate('venue', 'name type slug')
+      .populate('facility', 'name type slug')
       .sort({ order: 1 })
       .skip(skip)
       .limit(limit)
       .lean(),
-    MenuItem.countDocuments(filter)
+    MenuItem.countDocuments(filter),
   ]);
 
   res.status(200).json({
@@ -68,14 +57,61 @@ const getMenuItems = asyncHandler(async (req, res, next) => {
 });
 
 /**
+ * @desc    Get menu items by facility slug
+ * @route   GET /api/v1/menu-items/facility/:slug
+ * @access  Public
+ */
+const getMenuItemsByFacility = asyncHandler(async (req, res, next) => {
+  // Find facility by slug
+  const facility = await Facility.findOne({ slug: req.params.slug });
+
+  if (!facility) {
+    return next(
+      new ErrorResponse('Facility not found', 404, 'FACILITY_NOT_FOUND')
+    );
+  }
+
+  // Check if facility is a restaurant or cafe
+  if (!['restaurant', 'cafe'].includes(facility.type)) {
+    return next(
+      new ErrorResponse(
+        'This facility does not have a menu',
+        400,
+        'NO_MENU_FACILITY'
+      )
+    );
+  }
+
+  const items = await MenuItem.find({ facility: facility._id, isAvailable: true })
+    .sort({ order: 1 })
+    .lean();
+
+  res.status(200).json({
+    success: true,
+    count: items.length,
+    facility: {
+      _id: facility._id,
+      name: facility.name,
+      slug: facility.slug,
+      type: facility.type,
+      description: facility.description,
+      thumbnail: facility.thumbnail,
+      images: facility.images,
+      operatingHours: facility.operatingHours,
+      contactInfo: facility.contactInfo,
+    },
+    data: items,
+  });
+});
+
+/**
  * @desc    Get single menu item
  * @route   GET /api/v1/menu-items/:id
  * @access  Public
  */
 const getMenuItem = asyncHandler(async (req, res, next) => {
   const item = await MenuItem.findById(req.params.id)
-    .populate('category', 'name')
-    .populate('venue', 'name type slug')
+    .populate('facility', 'name type slug')
     .lean();
 
   if (!item) {
@@ -96,15 +132,33 @@ const getMenuItem = asyncHandler(async (req, res, next) => {
  * @access  Private (Admin/Staff)
  */
 const createMenuItem = asyncHandler(async (req, res, next) => {
-  // Check if staff has access to this venue
+  // Verify facility exists and is restaurant/cafe
+  const facility = await Facility.findById(req.body.facility);
+  if (!facility) {
+    return next(
+      new ErrorResponse('Facility not found', 404, 'FACILITY_NOT_FOUND')
+    );
+  }
+
+  if (!['restaurant', 'cafe'].includes(facility.type)) {
+    return next(
+      new ErrorResponse(
+        'Menu items can only be added to restaurant or cafe facilities',
+        400,
+        'INVALID_FACILITY_TYPE'
+      )
+    );
+  }
+
+  // Check if staff has access to this facility
   if (req.user.role === 'staff') {
-    const hasAccess = await checkVenueAccess(req.user, req.body.venue);
+    const hasAccess = checkFacilityAccess(req.user, req.body.facility);
     if (!hasAccess) {
       return next(
         new ErrorResponse(
-          'You do not have access to create menu items for this venue',
+          'You do not have access to create menu items for this facility',
           403,
-          'VENUE_ACCESS_DENIED'
+          'FACILITY_ACCESS_DENIED'
         )
       );
     }
@@ -133,15 +187,15 @@ const updateMenuItem = asyncHandler(async (req, res, next) => {
     );
   }
 
-  // Check if staff has access to this venue
+  // Check if staff has access to this facility
   if (req.user.role === 'staff') {
-    const hasAccess = await checkVenueAccess(req.user, item.venue);
+    const hasAccess = checkFacilityAccess(req.user, item.facility);
     if (!hasAccess) {
       return next(
         new ErrorResponse(
           'You do not have access to update this menu item',
           403,
-          'VENUE_ACCESS_DENIED'
+          'FACILITY_ACCESS_DENIED'
         )
       );
     }
@@ -173,15 +227,15 @@ const deleteMenuItem = asyncHandler(async (req, res, next) => {
     );
   }
 
-  // Check if staff has access to this venue
+  // Check if staff has access to this facility
   if (req.user.role === 'staff') {
-    const hasAccess = await checkVenueAccess(req.user, item.venue);
+    const hasAccess = checkFacilityAccess(req.user, item.facility);
     if (!hasAccess) {
       return next(
         new ErrorResponse(
           'You do not have access to delete this menu item',
           403,
-          'VENUE_ACCESS_DENIED'
+          'FACILITY_ACCESS_DENIED'
         )
       );
     }
@@ -198,6 +252,7 @@ const deleteMenuItem = asyncHandler(async (req, res, next) => {
 
 module.exports = {
   getMenuItems,
+  getMenuItemsByFacility,
   getMenuItem,
   createMenuItem,
   updateMenuItem,

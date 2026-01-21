@@ -143,8 +143,7 @@ export interface MenuCategory {
 
 export interface MenuItem {
   _id: string;
-  category: MenuCategory | string;
-  venue: Venue | string;
+  facility: Facility | string;
   name: BilingualText;
   description?: BilingualText;
   price: {
@@ -289,8 +288,7 @@ export interface MenuCategoryFormData {
 }
 
 export interface MenuItemFormData {
-  category: string;
-  venue: string;
+  facility: string;
   name: BilingualText;
   description?: BilingualText;
   price: {

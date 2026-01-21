@@ -1,6 +1,7 @@
 const express = require('express');
 const {
   getMenuItems,
+  getMenuItemsByFacility,
   getMenuItem,
   createMenuItem,
   updateMenuItem,
@@ -12,6 +13,7 @@ const router = express.Router();
 
 // Public routes
 router.get('/', getMenuItems);
+router.get('/facility/:slug', getMenuItemsByFacility);
 router.get('/:id', getMenuItem);
 
 // Protected routes - Admin and Staff

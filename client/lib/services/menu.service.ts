@@ -1,78 +1,56 @@
 /**
  * Menu Service
- * Handles menu categories and items API calls
+ * Handles menu items API calls (simplified - no categories)
  */
 
 import { api } from '../api';
-import type {
-  MenuCategory,
-  MenuItem,
-  MenuCategoryFormData,
-  MenuItemFormData,
-} from '@/types';
+import type { MenuItem, MenuItemFormData, Facility } from '@/types';
+
+// Response type for facility menu endpoint
+interface FacilityMenuResponse {
+  count: number;
+  facility: {
+    _id: string;
+    name: { en: string; ar: string };
+    slug: string;
+    type: string;
+    description: { en: string; ar: string };
+    thumbnail: string;
+    images: string[];
+    operatingHours?: Record<string, { open: string; close: string; closed: boolean }>;
+    contactInfo?: { phone?: string; email?: string };
+  };
+  data: MenuItem[];
+}
 
 export const menuService = {
-  // Menu Categories
-  categories: {
-    /**
-     * Get all menu categories
-     */
-    async getAll(): Promise<MenuCategory[]> {
-      return api.get<MenuCategory[]>('/menu-categories');
-    },
-
-    /**
-     * Get category by ID or slug (includes items)
-     */
-    async getById(idOrSlug: string): Promise<MenuCategory> {
-      return api.get<MenuCategory>(`/menu-categories/${idOrSlug}`);
-    },
-
-    /**
-     * Create new category (admin only)
-     */
-    async create(data: MenuCategoryFormData): Promise<MenuCategory> {
-      return api.post<MenuCategory>('/menu-categories', data);
-    },
-
-    /**
-     * Update category (admin only)
-     */
-    async update(
-      id: string,
-      data: Partial<MenuCategoryFormData>
-    ): Promise<MenuCategory> {
-      return api.put<MenuCategory>(`/menu-categories/${id}`, data);
-    },
-
-    /**
-     * Delete category (admin only)
-     */
-    async delete(id: string): Promise<{}> {
-      return api.delete(`/menu-categories/${id}`);
-    },
-  },
-
   // Menu Items
   items: {
     /**
-     * Get all menu items with optional category filter
+     * Get all menu items with optional facility filter
      */
-    async getAll(categoryId?: string): Promise<MenuItem[]> {
+    async getAll(facilityId?: string): Promise<MenuItem[]> {
       const queryParams: Record<string, string> = {};
 
-      if (categoryId) {
-        queryParams.category = categoryId;
+      if (facilityId) {
+        queryParams.facility = facilityId;
       }
 
       return api.get<MenuItem[]>('/menu-items', queryParams);
     },
 
     /**
-     * Get item by ID or slug
+     * Get menu items by facility slug (public endpoint)
      */
-    async getById(idOrSlug: string): Promise<MenuItem> {
-      return api.get<MenuItem>(`/menu-items/${idOrSlug}`);
+    async getByFacilitySlug(slug: string): Promise<FacilityMenuResponse> {
+      return api.get<FacilityMenuResponse>(`/menu-items/facility/${slug}`);
+    },
+
+    /**
+     * Get item by ID
+     */
+    async getById(id: string): Promise<MenuItem> {
+      return api.get<MenuItem>(`/menu-items/${id}`);
     },
 
     /**
@@ -85,17 +63,14 @@ export const menuService = {
     /**
      * Update item (admin only)
      */
-    async update(
-      id: string,
-      data: Partial<MenuItemFormData>
-    ): Promise<MenuItem> {
+    async update(id: string, data: Partial<MenuItemFormData>): Promise<MenuItem> {
       return api.put<MenuItem>(`/menu-items/${id}`, data);
     },
 
     /**
      * Delete item (admin only)
      */
-    async delete(id: string): Promise<{}> {
+    async delete(id: string): Promise<object> {
       return api.delete(`/menu-items/${id}`);
     },
   },

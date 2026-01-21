@@ -2,270 +2,141 @@
 
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
-import { VenueCard } from './VenueCard';
-import { Grid3x3, Coffee, UtensilsCrossed, Pizza, Sandwich, Cookie, Sparkles } from 'lucide-react';
-import { Venue, MenuItem } from '@/types';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Grid3x3, Coffee, UtensilsCrossed, Sparkles, ArrowRight, Clock, ImageIcon } from 'lucide-react';
+import { Facility } from '@/types';
 import { motion } from 'framer-motion';
-import { VenueCardSkeleton } from '@/components/ui/skeletons';
-import { useVenues } from '@/hooks';
+import { useFacilities } from '@/hooks/useFacilities';
 
-// Mock venues data for development
-const mockVenues: Venue[] = [
-  {
-    _id: '1',
-    slug: 'heritage-restaurant',
-    type: 'restaurant',
-    name: { en: 'Heritage Restaurant', ar: 'مطعم التراث' },
-    description: {
-      en: 'Fine dining experience with authentic Syrian and international cuisine in an elegant atmosphere',
-      ar: 'تجربة طعام فاخرة مع مأكولات سورية وعالمية أصيلة في أجواء أنيقة'
-    },
-    image: '/images/image-1.webp',
-    cuisine: { en: 'Syrian & International', ar: 'سوري وعالمي' },
-    operatingHours: {},
-    isActive: true,
-    order: 1,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    _id: '2',
-    slug: 'members-lounge',
-    type: 'cafe',
-    name: { en: 'Members Lounge & Café', ar: 'صالة الأعضاء والمقهى' },
-    description: {
-      en: 'Premium coffee, fresh pastries, and light refreshments in a relaxing environment',
-      ar: 'قهوة فاخرة، معجنات طازجة، ومرطبات خفيفة في بيئة مريحة'
-    },
-    image: '/images/image-2.webp',
-    cuisine: { en: 'Coffee & Pastries', ar: 'قهوة ومعجنات' },
-    operatingHours: {},
-    isActive: true,
-    order: 2,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    _id: '3',
-    slug: 'afc-pizzeria',
-    type: 'pizza',
-    name: { en: 'AFC Pizzeria', ar: 'بيتزا أي إف سي' },
-    description: {
-      en: 'Authentic Italian wood-fired pizza with premium ingredients and traditional recipes',
-      ar: 'بيتزا إيطالية أصيلة مخبوزة بالفرن الحجري مع مكونات فاخرة ووصفات تقليدية'
-    },
-    image: '/images/image-3.webp',
-    cuisine: { en: 'Italian Pizza', ar: 'بيتزا إيطالية' },
-    operatingHours: {},
-    isActive: true,
-    order: 3,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    _id: '4',
-    slug: 'club-burger-house',
-    type: 'burger',
-    name: { en: 'The Club Burger House', ar: 'بيت برجر النادي' },
-    description: {
-      en: 'Gourmet burgers made with premium beef and fresh ingredients, served with signature sides',
-      ar: 'برجر فاخر مصنوع من لحم بقري ممتاز ومكونات طازجة، يقدم مع مرافقات مميزة'
-    },
-    image: '/images/image-4.webp',
-    cuisine: { en: 'American Burgers', ar: 'برجر أمريكي' },
-    operatingHours: {},
-    isActive: true,
-    order: 4,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    _id: '5',
-    slug: 'morning-bakery',
-    type: 'bakery',
-    name: { en: 'Morning Bakery', ar: 'مخبز الصباح' },
-    description: {
-      en: 'Freshly baked bread, pastries, and desserts made daily with traditional methods',
-      ar: 'خبز طازج، معجنات، وحلويات مخبوزة يومياً بطرق تقليدية'
-    },
-    image: '/images/image-1.webp',
-    cuisine: { en: 'Bakery & Sweets', ar: 'مخبوزات وحلويات' },
-    operatingHours: {},
-    isActive: true,
-    order: 5,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    _id: '6',
-    slug: 'fresh-juice-bar',
-    type: 'juice-bar',
-    name: { en: 'Fresh Juice Bar', ar: 'بار العصائر الطازجة' },
-    description: {
-      en: 'Fresh fruit juices, smoothies, and healthy beverages made to order',
-      ar: 'عصائر فواكه طازجة، سموذي، ومشروبات صحية محضرة حسب الطلب'
-    },
-    image: '/images/image-2.webp',
-    cuisine: { en: 'Fresh Juices', ar: 'عصائر طازجة' },
-    operatingHours: {},
-    isActive: true,
-    order: 6,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
+// Menu Facility Card - Links to /menu/[slug]
+function MenuFacilityCard({ facility, locale }: { facility: Facility; locale: string }) {
+  const [imageError, setImageError] = useState(false);
+  const imageUrl = facility.thumbnail || facility.images?.[0];
+  const showPlaceholder = imageError || !imageUrl;
 
-// Mock menu items (sample items for different venues)
-const mockMenuItems: MenuItem[] = [
-  // Restaurant items
-  {
-    _id: '1',
-    category: '1',
-    venue: '1',
-    name: { en: 'Hummus Deluxe', ar: 'حمص فاخر' },
-    description: {
-      en: 'Traditional Lebanese hummus topped with pine nuts and olive oil',
-      ar: 'حمص لبناني تقليدي مع الصنوبر وزيت الزيتون'
-    },
-    price: { usd: 8, syp: 80000 },
-    image: '/images/image-2.webp',
-    isAvailable: true,
-    isPopular: false,
-    isFeatured: true,
-    dietaryInfo: ['vegetarian', 'vegan'],
-    allergens: { en: ['Sesame'], ar: ['سمسم'] },
-    ingredients: { en: ['Chickpeas', 'Tahini'], ar: ['حمص', 'طحينة'] },
-    order: 1,
-    createdAt: '',
-    updatedAt: ''
-  },
-  {
-    _id: '2',
-    category: '2',
-    venue: '1',
-    name: { en: 'Grilled Lamb Chops', ar: 'ريش غنم مشوية' },
-    description: {
-      en: 'Tender lamb chops marinated in Middle Eastern spices',
-      ar: 'ريش الغنم الطرية متبلة بالتوابل الشرقية'
-    },
-    price: { usd: 35, syp: 350000 },
-    image: '/images/image-1.webp',
-    isAvailable: true,
-    isPopular: false,
-    isFeatured: true,
-    dietaryInfo: ['halal'],
-    allergens: { en: [], ar: [] },
-    ingredients: { en: ['Lamb'], ar: ['لحم غنم'] },
-    order: 2,
-    createdAt: '',
-    updatedAt: ''
-  },
-  // Cafe items
-  {
-    _id: '3',
-    category: '3',
-    venue: '2',
-    name: { en: 'Turkish Coffee', ar: 'قهوة تركية' },
-    description: {
-      en: 'Traditional Turkish coffee served with cardamom',
-      ar: 'قهوة تركية تقليدية تقدم مع الهيل'
-    },
-    price: { usd: 4, syp: 40000 },
-    image: '/images/image-3.webp',
-    isAvailable: true,
-    isPopular: true,
-    isFeatured: true,
-    dietaryInfo: [],
-    allergens: { en: [], ar: [] },
-    ingredients: { en: ['Coffee', 'Cardamom'], ar: ['قهوة', 'هيل'] },
-    order: 3,
-    createdAt: '',
-    updatedAt: ''
-  },
-  // Pizza items
-  {
-    _id: '4',
-    category: '4',
-    venue: '3',
-    name: { en: 'Margherita Pizza', ar: 'بيتزا مارغريتا' },
-    description: {
-      en: 'Classic Italian pizza with fresh mozzarella and basil',
-      ar: 'بيتزا إيطالية كلاسيكية مع جبنة موتزاريلا طازجة والريحان'
-    },
-    price: { usd: 15, syp: 150000 },
-    image: '/images/image-4.webp',
-    isAvailable: true,
-    isPopular: true,
-    isFeatured: true,
-    dietaryInfo: ['vegetarian'],
-    allergens: { en: ['Gluten', 'Dairy'], ar: ['غلوتين', 'ألبان'] },
-    ingredients: { en: ['Mozzarella', 'Basil', 'Tomato'], ar: ['موتزاريلا', 'ريحان', 'طماطم'] },
-    order: 4,
-    createdAt: '',
-    updatedAt: ''
-  },
-  // Burger items
-  {
-    _id: '5',
-    category: '5',
-    venue: '4',
-    name: { en: 'Classic Beef Burger', ar: 'برجر لحم بقري كلاسيكي' },
-    description: {
-      en: 'Premium beef patty with lettuce, tomato, and special sauce',
-      ar: 'شريحة لحم بقري فاخرة مع الخس والطماطم والصلصة الخاصة'
-    },
-    price: { usd: 12, syp: 120000 },
-    image: '/images/image-1.webp',
-    isAvailable: true,
-    isPopular: false,
-    isFeatured: true,
-    dietaryInfo: [],
-    allergens: { en: ['Gluten', 'Dairy'], ar: ['غلوتين', 'ألبان'] },
-    ingredients: { en: ['Beef', 'Lettuce', 'Tomato'], ar: ['لحم بقري', 'خس', 'طماطم'] },
-    order: 5,
-    createdAt: '',
-    updatedAt: ''
-  },
-];
+  return (
+    <Link href={`/${locale}/menu/${facility.slug}`}>
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        whileHover={{ y: -12 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="group cursor-pointer relative h-full"
+      >
+        {/* Glow Effect on Hover */}
+        <div className="absolute -inset-0.5 bg-gradient-to-r from-sage-400 to-forest-400 rounded-3xl opacity-0 group-hover:opacity-30 blur-lg transition duration-500" />
 
-const venueTypeIcons: Record<string, any> = {
-  'restaurant': UtensilsCrossed,
-  'cafe': Coffee,
-  'pizza': Pizza,
-  'burger': Sandwich,
-  'bakery': Cookie,
-  'juice-bar': Coffee,
-};
+        {/* Card Container */}
+        <div className="relative bg-white rounded-3xl overflow-hidden shadow-xl group-hover:shadow-2xl transition-shadow duration-300 h-full flex flex-col">
+          {/* Image Section */}
+          <div className="relative h-64 overflow-hidden bg-forest-100">
+            {showPlaceholder ? (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <ImageIcon className="w-16 h-16 text-forest-300" />
+              </div>
+            ) : (
+              <Image
+                src={imageUrl}
+                alt={facility.name[locale as 'en' | 'ar']}
+                fill
+                className="object-cover transition-transform duration-700 group-hover:scale-110"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                loading="lazy"
+                onError={() => setImageError(true)}
+              />
+            )}
+
+            {/* Dark Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-forest-900/90 via-forest-900/40 to-transparent" />
+
+            {/* Type Badge */}
+            <div className="absolute top-4 left-4">
+              <span className="inline-flex items-center px-4 py-2 bg-white/95 backdrop-blur-sm rounded-full text-sm font-semibold text-forest-800 shadow-lg capitalize">
+                {facility.type === 'restaurant' ? (
+                  <UtensilsCrossed className="w-4 h-4 mr-1.5 text-sage-600" />
+                ) : (
+                  <Coffee className="w-4 h-4 mr-1.5 text-sage-600" />
+                )}
+                {locale === 'ar'
+                  ? facility.type === 'restaurant'
+                    ? 'مطعم'
+                    : 'مقهى'
+                  : facility.type === 'restaurant'
+                  ? 'Restaurant'
+                  : 'Café'}
+              </span>
+            </div>
+
+            {/* Bottom Title Overlay */}
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <h3 className="font-display text-2xl md:text-3xl font-bold text-cream-50 mb-2 group-hover:text-sage-200 transition-colors">
+                {facility.name[locale as 'en' | 'ar']}
+              </h3>
+            </div>
+          </div>
+
+          {/* Content Section */}
+          <div className="p-6 flex-grow flex flex-col">
+            {/* Description */}
+            <p className="text-forest-700 leading-relaxed mb-6 line-clamp-2 flex-grow">
+              {facility.description[locale as 'en' | 'ar']}
+            </p>
+
+            {/* Meta Info */}
+            <div className="flex items-center justify-between pt-4 border-t border-forest-100">
+              <div className="flex items-center gap-4 text-sm text-forest-600">
+                {facility.operatingHours && (
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-sage-500" />
+                    <span className="font-medium">{locale === 'ar' ? 'مفتوح' : 'Open'}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* View Menu Arrow */}
+              <div className="flex items-center gap-2 text-sage-600 font-semibold group-hover:text-sage-500 transition-colors">
+                <span className="text-sm">{locale === 'ar' ? 'القائمة' : 'View Menu'}</span>
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </Link>
+  );
+}
 
 export function MenuDisplay() {
   const [selectedType, setSelectedType] = useState<string>('all');
   const locale = useLocale();
 
-  // Fetch venues from backend API
-  const { data: venues = [], isLoading, error } = useVenues();
+  // Fetch facilities from backend API
+  const { data: allFacilities = [], isLoading, error } = useFacilities();
 
-  // Filter venues by type
-  const filteredVenues = selectedType === 'all'
-    ? venues
-    : venues.filter((v: Venue) => v.type === selectedType);
+  // Filter to only restaurant and cafe facilities
+  const menuFacilities = allFacilities.filter((f) =>
+    ['restaurant', 'cafe'].includes(f.type)
+  );
 
-  const venueTypes = [
+  // Filter by selected type
+  const filteredFacilities =
+    selectedType === 'all'
+      ? menuFacilities
+      : menuFacilities.filter((f) => f.type === selectedType);
+
+  const facilityTypes = [
     { key: 'all', icon: Grid3x3 },
     { key: 'restaurant', icon: UtensilsCrossed },
     { key: 'cafe', icon: Coffee },
-    { key: 'pizza', icon: Pizza },
-    { key: 'burger', icon: Sandwich },
-    { key: 'bakery', icon: Cookie },
   ];
 
   const getTypeLabel = (key: string) => {
     const labels: Record<string, { en: string; ar: string }> = {
-      all: { en: 'All Venues', ar: 'جميع المطاعم' },
+      all: { en: 'All', ar: 'الكل' },
       restaurant: { en: 'Restaurants', ar: 'مطاعم' },
       cafe: { en: 'Cafés', ar: 'مقاهي' },
-      pizza: { en: 'Pizza', ar: 'بيتزا' },
-      burger: { en: 'Burgers', ar: 'برجر' },
-      bakery: { en: 'Bakery', ar: 'مخبز' },
     };
     return labels[key]?.[locale as 'en' | 'ar'] || key;
   };
@@ -273,8 +144,18 @@ export function MenuDisplay() {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <VenueCardSkeleton key={i} delay={i * 0.1} />
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div
+            key={i}
+            className="bg-white rounded-3xl overflow-hidden shadow-xl animate-pulse"
+          >
+            <div className="h-64 bg-forest-100" />
+            <div className="p-6 space-y-4">
+              <div className="h-6 bg-forest-100 rounded-xl w-3/4" />
+              <div className="h-4 bg-forest-100 rounded-xl w-full" />
+              <div className="h-4 bg-forest-100 rounded-xl w-2/3" />
+            </div>
+          </div>
         ))}
       </div>
     );
@@ -285,8 +166,8 @@ export function MenuDisplay() {
       <div className="mb-8 p-6 bg-red-50 border border-red-200 rounded-2xl text-center">
         <p className="text-red-700 font-medium">
           {locale === 'ar'
-            ? '❌ فشل تحميل المطاعم. يرجى المحاولة مرة أخرى.'
-            : '❌ Failed to load venues. Please try again.'}
+            ? 'فشل تحميل المطاعم. يرجى المحاولة مرة أخرى.'
+            : 'Failed to load dining venues. Please try again.'}
         </p>
       </div>
     );
@@ -294,7 +175,6 @@ export function MenuDisplay() {
 
   return (
     <>
-
       {/* Header with Badge */}
       <div className="text-center mb-12">
         <motion.div
@@ -309,9 +189,9 @@ export function MenuDisplay() {
         </motion.div>
       </div>
 
-      {/* Venue Type Filters */}
+      {/* Facility Type Filters */}
       <div className="flex flex-wrap gap-3 justify-center mb-16">
-        {venueTypes.map((type) => {
+        {facilityTypes.map((type) => {
           const isActive = selectedType === type.key;
           const Icon = type.icon;
 
@@ -331,9 +211,11 @@ export function MenuDisplay() {
                 <div className="absolute inset-0 bg-gradient-to-r from-sage-400 to-forest-400 rounded-2xl opacity-20 blur-xl" />
               )}
               <span className="relative flex items-center gap-2">
-                <Icon className={`w-5 h-5 transition-transform group-hover:scale-110 ${
-                  isActive ? 'text-sage-300' : 'text-forest-600'
-                }`} />
+                <Icon
+                  className={`w-5 h-5 transition-transform group-hover:scale-110 ${
+                    isActive ? 'text-sage-300' : 'text-forest-600'
+                  }`}
+                />
                 {getTypeLabel(type.key)}
               </span>
             </motion.button>
@@ -341,13 +223,13 @@ export function MenuDisplay() {
         })}
       </div>
 
-      {/* Venues Grid */}
-      {filteredVenues && filteredVenues.length > 0 ? (
+      {/* Facilities Grid */}
+      {filteredFacilities && filteredFacilities.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredVenues.map((venue: Venue) => (
-            <VenueCard
-              key={venue._id}
-              venue={venue}
+          {filteredFacilities.map((facility) => (
+            <MenuFacilityCard
+              key={facility._id}
+              facility={facility}
               locale={locale}
             />
           ))}
@@ -355,13 +237,15 @@ export function MenuDisplay() {
       ) : (
         <div className="text-center py-20">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-forest-100 rounded-full mb-6">
-            <span className="text-4xl">🍽️</span>
+            <UtensilsCrossed className="w-10 h-10 text-forest-400" />
           </div>
           <h3 className="text-2xl font-bold text-forest-900 mb-2">
-            {locale === 'ar' ? 'لا توجد مطاعم متاحة' : 'No Venues Found'}
+            {locale === 'ar' ? 'لا توجد مطاعم متاحة' : 'No Dining Venues Found'}
           </h3>
           <p className="text-forest-600">
-            {locale === 'ar' ? 'حاول تحديد فئة أخرى' : 'Try selecting a different category'}
+            {locale === 'ar'
+              ? 'لم يتم إضافة مطاعم أو مقاهي بعد'
+              : 'No restaurants or cafes have been added yet'}
           </p>
         </div>
       )}

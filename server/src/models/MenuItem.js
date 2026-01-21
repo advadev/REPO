@@ -2,15 +2,10 @@ const mongoose = require('mongoose');
 
 const MenuItemSchema = new mongoose.Schema(
   {
-    category: {
+    facility: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'MenuCategory',
-      required: [true, 'Category is required'],
-    },
-    venue: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Venue',
-      required: [true, 'Venue is required'],
+      ref: 'Facility',
+      required: [true, 'Facility is required'],
     },
     name: {
       en: {
@@ -99,11 +94,10 @@ const MenuItemSchema = new mongoose.Schema(
 );
 
 // Indexes
-MenuItemSchema.index({ category: 1 });
-MenuItemSchema.index({ venue: 1 });
+MenuItemSchema.index({ facility: 1 });
 MenuItemSchema.index({ isAvailable: 1 });
 MenuItemSchema.index({ isPopular: 1 });
-MenuItemSchema.index({ venue: 1, category: 1, order: 1 });
+MenuItemSchema.index({ facility: 1, order: 1 });
 
 // Method to get localized name
 MenuItemSchema.methods.getLocalizedName = function (locale = 'en') {

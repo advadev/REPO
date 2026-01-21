@@ -2,8 +2,11 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Upload, X, Image as ImageIcon, Loader2 } from 'lucide-react';
-import { openCloudinaryWidget, getCloudinaryUrl } from '@/lib/cloudinary';
-import { ensureAutoOptimization } from '@/lib/image-utils';
+import {
+  openCloudinaryWidget,
+  serializeCloudinaryImage,
+  getImageUrl,
+} from '@/lib/cloudinary';
 import { toast } from 'sonner';
 import Image from 'next/image';
 
@@ -16,9 +19,18 @@ interface ImageUploadProps {
   label?: string;
   description?: string;
   disabled?: boolean;
-  aspectRatio?: number; // For cropping (e.g., 16/9, 1, 4/3)
+  aspectRatio?: number;
 }
 
+/**
+ * ImageUpload Component
+ *
+ * IMPORTANT: This component stores images as "publicId|version" format,
+ * NOT as full URLs. This allows for dynamic URL generation with optimizations.
+ *
+ * The stored format is: "folder/filename|1234567890"
+ * When displaying, use getImageUrl() to build the optimized URL.
+ */
 export function ImageUpload({
   value,
   onChange,
@@ -53,24 +65,27 @@ export function ImageUpload({
     try {
       await openCloudinaryWidget({
         cloudName,
-        uploadPreset: 'ml_default', // Make sure this preset exists in your Cloudinary account
+        uploadPreset: 'ml_default',
         multiple,
         maxFiles: multiple ? maxFiles - images.length : 1,
         folder,
         cropping: !!aspectRatio,
         croppingAspectRatio: aspectRatio,
         onSuccess: (result) => {
-          // Ensure f_auto,q_auto is in the URL for automatic optimization
-          const imageUrl = ensureAutoOptimization(result.info.secure_url);
+          // Store only public_id and version, NOT the full URL
+          // Format: "publicId|version"
+          const serialized = serializeCloudinaryImage({
+            publicId: result.info.public_id,
+            version: result.info.version,
+          });
 
           if (multiple) {
-            // Use ref to get current images (fixes stale closure bug)
             const currentImages = imagesRef.current;
-            const newImages = [...currentImages, imageUrl];
-            imagesRef.current = newImages; // Update ref immediately for next callback
+            const newImages = [...currentImages, serialized];
+            imagesRef.current = newImages;
             onChange(newImages);
           } else {
-            onChange(imageUrl);
+            onChange(serialized);
           }
 
           toast.success('Image uploaded successfully!');
@@ -153,41 +168,56 @@ export function ImageUpload({
       {/* Image Previews */}
       {images.length > 0 && (
         <div className={`grid ${multiple ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-1'} gap-4`}>
-          {images.map((imageUrl, index) => (
-            <div
-              key={index}
-              className="relative group rounded-2xl overflow-hidden bg-forest-100 aspect-square"
-            >
-              <Image
-                src={imageUrl}
-                alt={`Upload ${index + 1}`}
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 50vw, 33vw"
-              />
+          {images.map((imageValue, index) => {
+            // Build the display URL from the stored value
+            const displayUrl = getImageUrl(imageValue, {
+              width: 400,
+              height: 400,
+              crop: 'fill',
+            });
 
-              {/* Overlay with delete button */}
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-colors flex items-center justify-center">
-                <button
-                  type="button"
-                  onClick={() => handleRemove(index)}
-                  disabled={disabled}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity p-2 bg-red-600 hover:bg-red-700 rounded-xl disabled:opacity-50"
-                  title="Remove image"
-                >
-                  <X className="w-5 h-5 text-white" />
-                </button>
-              </div>
+            return (
+              <div
+                key={index}
+                className="relative group rounded-2xl overflow-hidden bg-forest-100 aspect-square"
+              >
+                {displayUrl ? (
+                  <Image
+                    src={displayUrl}
+                    alt={`Upload ${index + 1}`}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 50vw, 33vw"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <ImageIcon className="w-12 h-12 text-forest-300" />
+                  </div>
+                )}
 
-              {/* Image indicator */}
-              <div className="absolute top-2 left-2 px-2 py-1 bg-black/60 backdrop-blur-sm rounded-lg">
-                <p className="text-xs text-white font-medium flex items-center gap-1">
-                  <ImageIcon className="w-3 h-3" />
-                  {index + 1}
-                </p>
+                {/* Overlay with delete button */}
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-colors flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(index)}
+                    disabled={disabled}
+                    className="opacity-0 group-hover:opacity-100 transition-opacity p-2 bg-red-600 hover:bg-red-700 rounded-xl disabled:opacity-50"
+                    title="Remove image"
+                  >
+                    <X className="w-5 h-5 text-white" />
+                  </button>
+                </div>
+
+                {/* Image indicator */}
+                <div className="absolute top-2 left-2 px-2 py-1 bg-black/60 backdrop-blur-sm rounded-lg">
+                  <p className="text-xs text-white font-medium flex items-center gap-1">
+                    <ImageIcon className="w-3 h-3" />
+                    {index + 1}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
