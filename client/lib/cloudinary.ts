@@ -71,7 +71,7 @@ export const openCloudinaryWidget = async (options: CloudinaryUploadOptions) => 
     uploadPreset = 'ml_default',
     multiple = false,
     maxFiles = 5,
-    maxFileSize = 10485760, // 10MB default
+    maxFileSize = 3145728, // 3MB default (optimized for 512MB server)
     folder = 'afc',
     sources = ['local', 'url', 'camera'],
     cropping = false,

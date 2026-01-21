@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const compression = require('compression');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
+const mongoose = require('mongoose');
 const errorHandler = require('./middleware/errorHandler');
 const notFound = require('./middleware/notFound');
 
@@ -63,14 +64,79 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-// Health Check Route
-app.get('/health', (req, res) => {
-  res.status(200).json({
+// Health Check Route (Enhanced with DB status)
+app.get('/health', async (req, res) => {
+  const healthCheck = {
     success: true,
     message: 'American Family Club API is running',
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
-  });
+    environment: process.env.NODE_ENV || 'development',
+    uptime: process.uptime(),
+    memory: {
+      used: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
+      total: Math.round(process.memoryUsage().heapTotal / 1024 / 1024),
+      unit: 'MB'
+    },
+    database: {
+      status: 'unknown',
+      responseTime: null
+    }
+  };
+
+  try {
+    // Check MongoDB connection
+    const dbStartTime = Date.now();
+    const dbState = mongoose.connection.readyState;
+
+    // readyState: 0 = disconnected, 1 = connected, 2 = connecting, 3 = disconnecting
+    const dbStates = {
+      0: 'disconnected',
+      1: 'connected',
+      2: 'connecting',
+      3: 'disconnecting'
+    };
+
+    healthCheck.database.status = dbStates[dbState] || 'unknown';
+
+    if (dbState === 1) {
+      // Ping the database to measure response time
+      await mongoose.connection.db.admin().ping();
+      healthCheck.database.responseTime = Date.now() - dbStartTime;
+    }
+
+    // If DB is not connected, return 503 Service Unavailable
+    if (dbState !== 1) {
+      healthCheck.success = false;
+      healthCheck.message = 'Database connection issue';
+      return res.status(503).json(healthCheck);
+    }
+
+    res.status(200).json(healthCheck);
+  } catch (error) {
+    healthCheck.success = false;
+    healthCheck.message = 'Health check failed';
+    healthCheck.database.status = 'error';
+    healthCheck.database.error = error.message;
+    res.status(503).json(healthCheck);
+  }
+});
+
+// Lightweight liveness probe (for k8s/docker)
+app.get('/health/live', (req, res) => {
+  res.status(200).json({ status: 'alive' });
+});
+
+// Readiness probe (checks if ready to accept traffic)
+app.get('/health/ready', async (req, res) => {
+  try {
+    const dbState = mongoose.connection.readyState;
+    if (dbState !== 1) {
+      return res.status(503).json({ status: 'not ready', reason: 'database not connected' });
+    }
+    res.status(200).json({ status: 'ready' });
+  } catch (error) {
+    res.status(503).json({ status: 'not ready', reason: error.message });
+  }
 });
 
 // API Routes

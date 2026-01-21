@@ -1,6 +1,13 @@
 const multer = require('multer');
 const ErrorResponse = require('../utils/ErrorResponse');
 
+/**
+ * Multer Configuration - Optimized for 512MB server
+ *
+ * IMPORTANT: Using memory storage means files are held in RAM.
+ * Keep limits LOW to prevent memory exhaustion.
+ */
+
 // Configure multer for memory storage (we'll upload to Cloudinary)
 const storage = multer.memoryStorage();
 
@@ -23,13 +30,13 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-// Multer upload configuration
+// Multer upload configuration - OPTIMIZED FOR LOW MEMORY
 const upload = multer({
   storage: storage,
   fileFilter: fileFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB max file size (increased from 5MB)
-    files: 10, // Max 10 files at once
+    fileSize: 3 * 1024 * 1024, // 3MB max file size (reduced for 512MB server)
+    files: 5,                   // Max 5 files at once (reduced from 10)
   },
 });
 
@@ -40,7 +47,7 @@ upload.handleError = (err, req, res, next) => {
     if (err.code === 'LIMIT_FILE_SIZE') {
       return next(
         new ErrorResponse(
-          'File size too large. Maximum size is 10MB',
+          'File size too large. Maximum size is 3MB',
           400,
           'FILE_TOO_LARGE'
         )
@@ -49,7 +56,7 @@ upload.handleError = (err, req, res, next) => {
     if (err.code === 'LIMIT_FILE_COUNT') {
       return next(
         new ErrorResponse(
-          'Too many files. Maximum is 10 files',
+          'Too many files. Maximum is 5 files',
           400,
           'TOO_MANY_FILES'
         )

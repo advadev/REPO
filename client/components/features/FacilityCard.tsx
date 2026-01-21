@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { Clock, ArrowRight, Star } from 'lucide-react';
+import { Clock, ArrowRight, Star, ImageIcon } from 'lucide-react';
 import { Facility } from '@/types';
 
 interface FacilityCardProps {
@@ -11,7 +12,12 @@ interface FacilityCardProps {
   onClick: () => void;
 }
 
+const PLACEHOLDER_IMAGE = '/images/placeholder.jpg';
+
 export function FacilityCard({ facility, locale, onClick }: FacilityCardProps) {
+  const [imageError, setImageError] = useState(false);
+  const imageUrl = facility.thumbnail || facility.images[0];
+  const showPlaceholder = imageError || !imageUrl;
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -28,13 +34,22 @@ export function FacilityCard({ facility, locale, onClick }: FacilityCardProps) {
       {/* Card Container */}
       <div className="relative bg-white rounded-3xl overflow-hidden shadow-xl group-hover:shadow-2xl transition-shadow duration-300 h-full flex flex-col">
         {/* Image Section */}
-        <div className="relative h-72 overflow-hidden">
-          <Image
-            src={facility.thumbnail || facility.images[0] || '/images/placeholder.jpg'}
-            alt={facility.name[locale as 'en' | 'ar']}
-            fill
-            className="object-cover transition-transform duration-700 group-hover:scale-110"
-          />
+        <div className="relative h-72 overflow-hidden bg-forest-100">
+          {showPlaceholder ? (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <ImageIcon className="w-16 h-16 text-forest-300" />
+            </div>
+          ) : (
+            <Image
+              src={imageUrl}
+              alt={facility.name[locale as 'en' | 'ar']}
+              fill
+              className="object-cover transition-transform duration-700 group-hover:scale-110"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              loading="lazy"
+              onError={() => setImageError(true)}
+            />
+          )}
 
           {/* Dark Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-forest-900/90 via-forest-900/40 to-transparent" />

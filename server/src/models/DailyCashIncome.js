@@ -56,6 +56,7 @@ const dailyCashIncomeSchema = new mongoose.Schema(
 dailyCashIncomeSchema.index({ facility: 1, date: -1 });
 dailyCashIncomeSchema.index({ date: -1 });
 dailyCashIncomeSchema.index({ submittedBy: 1 });
+dailyCashIncomeSchema.index({ isVerified: 1 });
 
 // Ensure only one entry per facility per day
 dailyCashIncomeSchema.index({ facility: 1, date: 1 }, { unique: true });

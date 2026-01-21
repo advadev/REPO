@@ -127,7 +127,7 @@ export function ImageUpload({
                   Click to upload {multiple && 'images'}
                 </p>
                 <p className="text-xs text-forest-600">
-                  JPG, JPEG, PNG, GIF, WEBP, or HEIC (max 10MB)
+                  JPG, JPEG, PNG, GIF, WEBP, or HEIC (max 3MB)
                 </p>
                 {multiple && (
                   <p className="text-xs text-forest-500 mt-1">

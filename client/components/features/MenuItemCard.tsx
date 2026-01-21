@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { Leaf, Wheat, Check, Star, Sparkles } from 'lucide-react';
+import { Leaf, Wheat, Check, Star, Sparkles, ImageIcon } from 'lucide-react';
 import { MenuItem } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 
@@ -12,6 +13,8 @@ interface MenuItemCardProps {
 }
 
 export function MenuItemCard({ item, locale }: MenuItemCardProps) {
+  const [imageError, setImageError] = useState(false);
+  const showPlaceholder = imageError || !item.image;
   const getDietaryIcon = (type: string) => {
     switch (type) {
       case 'vegetarian':
@@ -56,14 +59,22 @@ export function MenuItemCard({ item, locale }: MenuItemCardProps) {
       {/* Card Container */}
       <div className="relative bg-white rounded-2xl md:rounded-3xl overflow-hidden shadow-lg md:shadow-xl hover:shadow-xl transition-shadow duration-300 h-full flex flex-col">
         {/* Image Section */}
-        {item.image && (
-          <div className="relative h-48 sm:h-56 md:h-64 overflow-hidden">
+        <div className="relative h-48 sm:h-56 md:h-64 overflow-hidden bg-forest-100">
+          {showPlaceholder ? (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <ImageIcon className="w-16 h-16 text-forest-300" />
+            </div>
+          ) : (
             <Image
-              src={item.image}
+              src={item.image!}
               alt={item.name[locale as 'en' | 'ar']}
               fill
               className="object-cover transition-transform duration-500 md:group-hover:scale-110"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              loading="lazy"
+              onError={() => setImageError(true)}
             />
+          )}
 
             {/* Dark Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-900/30 to-transparent" />
@@ -120,14 +131,13 @@ export function MenuItemCard({ item, locale }: MenuItemCardProps) {
               </div>
             )}
 
-            {/* Title Overlay at Bottom */}
-            <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 bg-gradient-to-t from-forest-900/95 to-transparent">
-              <h3 className="font-display text-lg sm:text-xl md:text-2xl font-bold text-cream-50 md:group-hover:text-sage-200 transition-colors leading-tight">
-                {item.name[locale as 'en' | 'ar']}
-              </h3>
-            </div>
+          {/* Title Overlay at Bottom */}
+          <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 bg-gradient-to-t from-forest-900/95 to-transparent">
+            <h3 className="font-display text-lg sm:text-xl md:text-2xl font-bold text-cream-50 md:group-hover:text-sage-200 transition-colors leading-tight">
+              {item.name[locale as 'en' | 'ar']}
+            </h3>
           </div>
-        )}
+        </div>
 
         {/* Content Section */}
         <div className="p-4 md:p-6 flex-grow flex flex-col">

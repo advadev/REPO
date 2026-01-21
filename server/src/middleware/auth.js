@@ -75,7 +75,12 @@ const protect = asyncHandler(async (req, res, next) => {
 /**
  * Authorize Roles
  * Checks if authenticated user has required role(s)
- * @param  {...string} roles - Allowed roles (admin, staff)
+ * @param  {...string} roles - Allowed roles (admin, staff, guest)
+ *
+ * Usage examples:
+ * - authorize('admin')           - Only admins
+ * - authorize('admin', 'staff')  - Admins and staff
+ * - authorize('admin', 'staff', 'guest') - All authenticated users
  */
 const authorize = (...roles) => {
   return (req, res, next) => {

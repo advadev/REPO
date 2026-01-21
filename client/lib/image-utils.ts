@@ -227,12 +227,12 @@ export function validateImageFile(file: File): {
     };
   }
 
-  // Check file size (10MB max)
-  const maxSize = 10 * 1024 * 1024; // 10MB
+  // Check file size (3MB max - optimized for 512MB server)
+  const maxSize = 3 * 1024 * 1024; // 3MB
   if (file.size > maxSize) {
     return {
       valid: false,
-      error: `File size too large: ${(file.size / 1024 / 1024).toFixed(2)}MB. Maximum is 10MB.`,
+      error: `File size too large: ${(file.size / 1024 / 1024).toFixed(2)}MB. Maximum is 3MB.`,
     };
   }
 

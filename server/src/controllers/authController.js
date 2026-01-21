@@ -167,6 +167,56 @@ const changePassword = asyncHandler(async (req, res, next) => {
 });
 
 /**
+ * @desc    Register a new guest user
+ * @route   POST /api/v1/auth/signup
+ * @access  Public
+ *
+ * SECURITY NOTES:
+ * - Role is ALWAYS set to 'guest' server-side (never from request)
+ * - Request body is strictly validated via Zod schema
+ * - Email is normalized (lowercase, trimmed)
+ * - Password is hashed via mongoose pre-save hook
+ * - Rate limited at route level to prevent brute force
+ */
+const signup = asyncHandler(async (req, res, next) => {
+  // IMPORTANT: Only use validated fields from request body
+  // The Zod schema strips any extra fields (like 'role', 'isActive', 'isAdmin')
+  const { email, password, firstName, lastName, phone } = req.body;
+
+  // Check if user already exists
+  const existingUser = await User.findOne({ email: email.toLowerCase() });
+
+  if (existingUser) {
+    return next(
+      new ErrorResponse(
+        'An account with this email already exists',
+        409,
+        'EMAIL_EXISTS'
+      )
+    );
+  }
+
+  // Create user with ONLY safe fields
+  // Role is explicitly set to 'guest' - NEVER from request body
+  const user = await User.create({
+    email: email.toLowerCase(),
+    password,
+    firstName,
+    lastName,
+    phone: phone || undefined,
+    role: 'guest',      // ALWAYS guest - cannot be overridden
+    isActive: true,     // ALWAYS true for new signups
+    // assignedFacilities is intentionally NOT set (only for staff)
+  });
+
+  // Log signup for monitoring
+  console.log(`📝 New user signup: ${email} (${user._id})`);
+
+  // Send token response (auto-login after signup)
+  sendTokenResponse(user, 201, res, 'Account created successfully');
+});
+
+/**
  * @desc    Refresh access token
  * @route   POST /api/v1/auth/refresh
  * @access  Public
@@ -270,6 +320,7 @@ const refreshToken = asyncHandler(async (req, res, next) => {
 });
 
 module.exports = {
+  signup,
   login,
   logout,
   getMe,

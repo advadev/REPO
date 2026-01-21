@@ -119,6 +119,9 @@ const EventSchema = new mongoose.Schema(
 EventSchema.index({ status: 1 });
 EventSchema.index({ startDate: 1 });
 EventSchema.index({ isFeatured: 1 });
+EventSchema.index({ isActive: 1 });
+// Compound index for common queries (active upcoming events sorted by date)
+EventSchema.index({ isActive: 1, status: 1, startDate: 1 });
 
 // Pre-save hook to generate slug
 EventSchema.pre('save', function (next) {

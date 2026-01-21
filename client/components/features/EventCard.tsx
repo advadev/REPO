@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -13,9 +14,11 @@ interface EventCardProps {
 }
 
 export function EventCard({ event, locale }: EventCardProps) {
+  const [imageError, setImageError] = useState(false);
   const startDate = new Date(event.startDate);
   // Fallback to first image in images array or empty
   const imageUrl = event.thumbnail || event.images?.[0];
+  const showPlaceholder = imageError || !imageUrl;
 
   return (
     <Link href={`/${locale}/events/${event._id}`}>
@@ -34,17 +37,20 @@ export function EventCard({ event, locale }: EventCardProps) {
         <div className="relative bg-white rounded-3xl overflow-hidden shadow-xl group-hover:shadow-2xl transition-shadow duration-300 h-full flex flex-col">
         {/* Image Section */}
         <div className="relative h-64 overflow-hidden bg-forest-100">
-          {imageUrl ? (
+          {showPlaceholder ? (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <ImageIcon className="w-16 h-16 text-forest-300" />
+            </div>
+          ) : (
             <Image
               src={imageUrl}
               alt={event.title[locale as 'en' | 'ar']}
               fill
               className="object-cover transition-transform duration-700 group-hover:scale-110"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              loading="lazy"
+              onError={() => setImageError(true)}
             />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <ImageIcon className="w-16 h-16 text-forest-300" />
-            </div>
           )}
 
           {/* Dark Gradient Overlay */}

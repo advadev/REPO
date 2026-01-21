@@ -33,8 +33,8 @@ const UserSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['admin', 'staff'],
-      default: 'staff',
+      enum: ['admin', 'staff', 'guest'],
+      default: 'guest',
     },
     // For staff: which facilities they manage (can be one or more)
     assignedFacilities: [{
