@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Upload, X, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { openCloudinaryWidget, getCloudinaryUrl } from '@/lib/cloudinary';
 import { ensureAutoOptimization } from '@/lib/image-utils';
@@ -34,6 +34,12 @@ export function ImageUpload({
 
   const images = Array.isArray(value) ? value : value ? [value] : [];
 
+  // Use ref to always have current images in the callback (fixes stale closure)
+  const imagesRef = useRef(images);
+  useEffect(() => {
+    imagesRef.current = images;
+  }, [images]);
+
   const handleUpload = async () => {
     const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
@@ -58,7 +64,11 @@ export function ImageUpload({
           const imageUrl = ensureAutoOptimization(result.info.secure_url);
 
           if (multiple) {
-            onChange([...images, imageUrl]);
+            // Use ref to get current images (fixes stale closure bug)
+            const currentImages = imagesRef.current;
+            const newImages = [...currentImages, imageUrl];
+            imagesRef.current = newImages; // Update ref immediately for next callback
+            onChange(newImages);
           } else {
             onChange(imageUrl);
           }
