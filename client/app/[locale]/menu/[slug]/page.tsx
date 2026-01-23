@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useMenuItemsByFacility } from '@/hooks/useMenu';
 import { useState } from 'react';
+import { getImageUrl } from '@/lib/cloudinary';
 
 export default function FacilityMenuPage() {
   const params = useParams();
@@ -85,7 +86,7 @@ export default function FacilityMenuPage() {
       <section className="relative min-h-[450px] md:min-h-[500px] bg-gradient-to-br from-forest-900 via-forest-800 to-forest-900 flex items-end">
         {facility.thumbnail && (
           <Image
-            src={facility.thumbnail}
+            src={getImageUrl(facility.thumbnail, { width: 1920, height: 800, crop: 'fill' })}
             alt={facility.name[locale as 'en' | 'ar']}
             fill
             className="object-cover opacity-30"
@@ -252,7 +253,7 @@ function MenuItemCard({
       <div className="relative h-48 bg-forest-100">
         {item.image && !imageError ? (
           <Image
-            src={item.image}
+            src={getImageUrl(item.image, { width: 600, height: 400, crop: 'fill' })}
             alt={item.name[locale as 'en' | 'ar']}
             fill
             className="object-cover"

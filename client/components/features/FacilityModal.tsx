@@ -9,6 +9,7 @@ import Image from 'next/image';
 import { Clock, Instagram, Send, X, MapPin, Sparkles, Expand } from 'lucide-react';
 import { Facility } from '@/types';
 import { useTranslations } from 'next-intl';
+import { getImageUrl } from '@/lib/cloudinary';
 
 interface FacilityModalProps {
   facility: Facility | null;
@@ -51,7 +52,7 @@ export function FacilityModal({
         onClick={() => handleImageClick(0)}
       >
         <Image
-          src={facility.thumbnail || facility.images[0] || '/images/placeholder.jpg'}
+          src={getImageUrl(facility.thumbnail || facility.images[0], { width: 1200, height: 800, crop: 'fill' }) || '/images/placeholder.jpg'}
           alt={facility.name[locale as 'en' | 'ar']}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -210,7 +211,7 @@ export function FacilityModal({
                   className="relative aspect-square rounded-2xl overflow-hidden group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-105"
                 >
                   <Image
-                    src={image}
+                    src={getImageUrl(image, { width: 400, height: 400, crop: 'fill' })}
                     alt={`${facility.name[locale as 'en' | 'ar']} - Image ${index + 1}`}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-110"

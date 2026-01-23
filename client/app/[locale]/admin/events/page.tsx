@@ -25,6 +25,7 @@ import { Event, EventFormData } from '@/types';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { getImageUrl } from '@/lib/cloudinary';
 
 function EventsAdminContent() {
   const locale = useLocale();
@@ -237,7 +238,7 @@ function EventsAdminContent() {
                 <div className="relative h-48 bg-forest-700/30 -m-6 mb-6 rounded-t-3xl overflow-hidden">
                   {event.thumbnail ? (
                     <Image
-                      src={event.thumbnail}
+                      src={getImageUrl(event.thumbnail, { width: 600, height: 400, crop: 'fill' })}
                       alt={event.title[locale as 'en' | 'ar']}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -583,7 +584,7 @@ function EventFormModal({
                               onClick={() => setFormData({ ...formData, thumbnail: imageUrl })}
                             >
                               <Image
-                                src={imageUrl}
+                                src={getImageUrl(imageUrl, { width: 300, height: 300, crop: 'fill' })}
                                 alt={`Image ${index + 1}`}
                                 fill
                                 className="object-cover"

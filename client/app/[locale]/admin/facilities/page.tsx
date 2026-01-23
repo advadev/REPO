@@ -32,6 +32,7 @@ import { useFacilities, useCreateFacility, useUpdateFacility, useDeleteFacility 
 import { Facility, FacilityType, FacilityFormData } from '@/types';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { getImageUrl } from '@/lib/cloudinary';
 
 const FACILITY_TYPES: FacilityType[] = ['padel', 'cafe', 'restaurant', 'gym', 'pool', 'other'];
 
@@ -208,7 +209,7 @@ function FacilitiesAdminContent() {
                 <div className="relative h-48 bg-forest-700/50 -m-6 mb-6">
                   {facility.thumbnail || facility.images?.[0] ? (
                     <Image
-                      src={facility.thumbnail || facility.images[0]}
+                      src={getImageUrl(facility.thumbnail || facility.images[0], { width: 600, height: 400, crop: 'fill' })}
                       alt={facility.name[locale as 'en' | 'ar']}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -585,7 +586,7 @@ function FacilityFormModal({
                               onClick={() => setFormData({ ...formData, thumbnail: imageUrl })}
                             >
                               <Image
-                                src={imageUrl}
+                                src={getImageUrl(imageUrl, { width: 300, height: 300, crop: 'fill' })}
                                 alt={`Image ${index + 1}`}
                                 fill
                                 className="object-cover"

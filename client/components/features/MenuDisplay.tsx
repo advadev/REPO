@@ -8,6 +8,7 @@ import { Grid3x3, Coffee, UtensilsCrossed, Sparkles, ArrowRight, Clock, ImageIco
 import { Facility } from '@/types';
 import { motion } from 'framer-motion';
 import { useFacilities } from '@/hooks/useFacilities';
+import { getImageUrl } from '@/lib/cloudinary';
 
 // Menu Facility Card - Links to /menu/[slug]
 function MenuFacilityCard({ facility, locale }: { facility: Facility; locale: string }) {
@@ -38,7 +39,7 @@ function MenuFacilityCard({ facility, locale }: { facility: Facility; locale: st
               </div>
             ) : (
               <Image
-                src={imageUrl}
+                src={getImageUrl(imageUrl, { width: 600, height: 400, crop: 'fill' })}
                 alt={facility.name[locale as 'en' | 'ar']}
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-110"

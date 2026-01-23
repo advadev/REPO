@@ -23,6 +23,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { MenuItem, MenuItemFormData } from '@/types';
 import Image from 'next/image';
+import { getImageUrl } from '@/lib/cloudinary';
 
 export default function MyMenusPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = use(params);
@@ -500,7 +501,7 @@ export default function MyMenusPage({ params }: { params: Promise<{ locale: stri
                           {item.image && (
                             <div className="relative h-40 -mx-6 -mt-6 mb-4 rounded-t-3xl overflow-hidden">
                               <Image
-                                src={item.image}
+                                src={getImageUrl(item.image, { width: 400, height: 300, crop: 'fill' })}
                                 alt={item.name.en}
                                 fill
                                 className="object-cover"

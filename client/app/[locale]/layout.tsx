@@ -45,11 +45,16 @@ export const metadata: Metadata = {
     'american family club',
   ],
   authors: [{ name: 'American Family Club' }],
+  icons: {
+    icon: '/images/logo.jpg',
+    shortcut: '/images/logo.jpg',
+    apple: '/images/logo.jpg',
+  },
   openGraph: {
     type: 'website',
     locale: 'en_US',
     alternateLocale: 'ar_SY',
-    url: 'https://americanfamilyclub.sy',
+    url: 'https://www.americanfamilyclub.com',
     siteName: 'American Family Club',
     title: 'American Family Club | Premium Heritage Club in Aleppo',
     description:

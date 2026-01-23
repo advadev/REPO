@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Leaf, Wheat, Check, Star, Sparkles, ImageIcon } from 'lucide-react';
 import { MenuItem } from '@/types';
 import { formatCurrency } from '@/lib/utils';
+import { getImageUrl } from '@/lib/cloudinary';
 
 interface MenuItemCardProps {
   item: MenuItem;
@@ -66,7 +67,7 @@ export function MenuItemCard({ item, locale }: MenuItemCardProps) {
             </div>
           ) : (
             <Image
-              src={item.image!}
+              src={getImageUrl(item.image, { width: 600, height: 400, crop: 'fill' })}
               alt={item.name[locale as 'en' | 'ar']}
               fill
               className="object-cover transition-transform duration-500 md:group-hover:scale-110"

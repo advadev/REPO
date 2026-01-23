@@ -29,6 +29,7 @@ import { AdminLayout, AdminPageWrapper, AdminStatCard, AdminCard } from '@/compo
 import type { MenuItem, MenuItemFormData, Facility } from '@/types';
 import { toast } from 'sonner';
 import Image from 'next/image';
+import { getImageUrl } from '@/lib/cloudinary';
 
 // Menu Item Form Modal
 interface ItemFormModalProps {
@@ -554,7 +555,7 @@ export default function MenusPage({ params }: { params: Promise<{ locale: string
                     {item.image && (
                       <div className="relative h-40 -mx-6 -mt-6 mb-4 rounded-t-3xl overflow-hidden">
                         <Image
-                          src={item.image}
+                          src={getImageUrl(item.image, { width: 400, height: 300, crop: 'fill' })}
                           alt={item.name.en}
                           fill
                           className="object-cover"

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
+import { getImageUrl } from '@/lib/cloudinary';
 
 interface ImageLightboxProps {
   isOpen: boolean;
@@ -132,7 +133,7 @@ export function ImageLightbox({
             >
               <div className="relative w-full h-full">
                 <Image
-                  src={images[currentIndex]}
+                  src={getImageUrl(images[currentIndex], { width: 1920, height: 1080, crop: 'fit' })}
                   alt={`${alt} - ${currentIndex + 1}`}
                   fill
                   className="object-contain"
@@ -157,7 +158,7 @@ export function ImageLightbox({
                     }`}
                   >
                     <Image
-                      src={image}
+                      src={getImageUrl(image, { width: 128, height: 128, crop: 'fill' })}
                       alt={`Thumbnail ${index + 1}`}
                       fill
                       className="object-cover"
