@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { Clock, ArrowRight, Star, ImageIcon } from 'lucide-react';
 import { Facility } from '@/types';
+import { getImageUrl } from '@/lib/cloudinary';
 
 interface FacilityCardProps {
   facility: Facility;
@@ -41,7 +42,7 @@ export function FacilityCard({ facility, locale, onClick }: FacilityCardProps) {
             </div>
           ) : (
             <Image
-              src={imageUrl}
+              src={getImageUrl(imageUrl, { width: 600, height: 400, crop: 'fill' })}
               alt={facility.name[locale as 'en' | 'ar']}
               fill
               className="object-cover transition-transform duration-700 group-hover:scale-110"

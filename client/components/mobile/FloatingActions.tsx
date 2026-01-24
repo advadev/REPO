@@ -4,11 +4,16 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Instagram } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import { usePathname } from 'next/navigation';
 
 export function FloatingActions() {
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const locale = useLocale();
+  const pathname = usePathname();
+
+  // Hide on admin pages
+  const isAdminPage = pathname?.includes('/admin');
 
   // Hide on scroll down, show on scroll up (optional)
   useEffect(() => {
@@ -29,6 +34,11 @@ export function FloatingActions() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [lastScrollY]);
 
+  // Don't render on admin pages
+  if (isAdminPage) {
+    return null;
+  }
+
   return (
     <>
       {/* Only show on mobile/tablet */}
@@ -45,7 +55,7 @@ export function FloatingActions() {
               >
                 {/* Instagram Book Button - Bottom Right */}
                 <motion.a
-                  href="https://www.instagram.com/americanfamilyclub/"
+                  href="https://www.instagram.com/american.family.clubbbb/"
                   target="_blank"
                   rel="noopener noreferrer"
                   whileTap={{ scale: 0.95 }}

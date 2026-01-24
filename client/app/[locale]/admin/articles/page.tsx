@@ -24,6 +24,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
 import { useEffect } from 'react';
+import { getImageUrl } from '@/lib/cloudinary';
 
 interface Article {
   _id: string;
@@ -278,7 +279,7 @@ function ArticlesAdminContent() {
                   <div className="relative w-32 h-32 flex-shrink-0 rounded-2xl overflow-hidden bg-forest-700/30">
                     {article.featuredImage ? (
                       <Image
-                        src={article.featuredImage}
+                        src={getImageUrl(article.featuredImage, { width: 256, height: 256, crop: 'fill' })}
                         alt={article.title[locale]}
                         fill
                         className="object-cover group-hover:scale-110 transition-transform duration-300"

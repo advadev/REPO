@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://americanfamilyclub.sy';
+// Remove trailing slash from BASE_URL if present
+const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://americanfamilyclub.com').replace(/\/$/, '');
 
 export default function robots(): MetadataRoute.Robots {
   return {

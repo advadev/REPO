@@ -7,10 +7,24 @@ import { MissionValues } from '@/components/features/MissionValues';
 import { FoundersSection } from '@/components/features/FoundersSection';
 import { PhotoGallery } from '@/components/features/PhotoGallery';
 
-export const metadata: Metadata = {
-  title: 'About Us - American Family Club',
-  description: 'Bringing world-class standards to Syria. Our story of return and rebuilding.',
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const isArabic = locale === 'ar';
+
+  return {
+    title: isArabic ? 'من نحن | نادي العائلة الأمريكية حلب' : 'About Us | American Family Club Aleppo',
+    description: isArabic
+      ? 'تعرف على قصة نادي العائلة الأمريكية في حلب. نادي عائلي راقي يقدم أفضل الخدمات الترفيهية والرياضية في سوريا منذ سنوات.'
+      : 'Learn about American Family Club story in Aleppo. A premium family club offering the best entertainment and sports services in Syria for years.',
+    keywords: isArabic
+      ? ['من نحن', 'نادي العائلة الأمريكية', 'تاريخ النادي حلب', 'أفضل نادي سوريا']
+      : ['about us', 'American Family Club', 'club history Aleppo', 'best club Syria'],
+    openGraph: {
+      title: isArabic ? 'من نحن - نادي العائلة الأمريكية' : 'About Us - American Family Club',
+      description: isArabic ? 'قصتنا في حلب، سوريا' : 'Our story in Aleppo, Syria',
+    },
+  };
+}
 
 export default async function AboutPage({
   params,

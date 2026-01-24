@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Calendar, User, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { api } from '@/lib/api';
+import { getImageUrl } from '@/lib/cloudinary';
 
 interface Article {
   _id: string;
@@ -45,11 +46,28 @@ export function ArticleDetail({ slug, locale }: Props) {
 
   useEffect(() => {
     const fetchArticle = async () => {
+      // Validate slug before making API call
+      if (!slug || slug === 'undefined') {
+        setError(true);
+        setLoading(false);
+        return;
+      }
+
       try {
-        const response = await api.get<Article>(`/articles/slug/${locale}/${slug}`);
+        // Check if slug looks like a MongoDB ObjectId (24 character hex string)
+        const isObjectId = /^[a-f\d]{24}$/i.test(slug);
+
+        let response: Article;
+        if (isObjectId) {
+          // Fetch by ID for backwards compatibility
+          response = await api.get<Article>(`/articles/${slug}`);
+        } else {
+          // Fetch by slug
+          response = await api.get<Article>(`/articles/slug/${locale}/${slug}`);
+        }
         setArticle(response);
-      } catch (error) {
-        console.error('Failed to fetch article:', error);
+      } catch (err) {
+        console.error('Failed to fetch article:', err);
         setError(true);
       } finally {
         setLoading(false);
@@ -140,7 +158,7 @@ export function ArticleDetail({ slug, locale }: Props) {
         {article.featuredImage && (
           <div className="relative h-96 md:h-[500px] rounded-2xl overflow-hidden mb-12">
             <Image
-              src={article.featuredImage}
+              src={getImageUrl(article.featuredImage, { width: 1200, height: 800, crop: 'fill' })}
               alt={article.title[currentLocale]}
               fill
               className="object-cover"

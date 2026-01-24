@@ -7,6 +7,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
+import { getImageUrl } from '@/lib/cloudinary';
 
 interface Article {
   _id: string;
@@ -87,20 +88,24 @@ export function BlogList() {
     <section className="py-20">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {articles.map((article, index) => (
+          {articles.map((article, index) => {
+            // Get slug for current locale, fallback to other locale or _id
+            const articleSlug = article.slug?.[locale] || article.slug?.en || article.slug?.ar || article._id;
+
+            return (
             <motion.article
               key={article._id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
             >
-              <Link href={`/${locale}/blog/${article.slug[locale]}`}>
+              <Link href={`/${locale}/blog/${articleSlug}`}>
                 <div className="group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 h-full flex flex-col">
                   {/* Image */}
                   <div className="relative h-64 overflow-hidden bg-forest-100">
                     {article.featuredImage ? (
                       <Image
-                        src={article.featuredImage}
+                        src={getImageUrl(article.featuredImage, { width: 600, height: 400, crop: 'fill' })}
                         alt={article.title[locale]}
                         fill
                         className="object-cover group-hover:scale-110 transition-transform duration-700"
@@ -147,7 +152,8 @@ export function BlogList() {
                 </div>
               </Link>
             </motion.article>
-          ))}
+          );
+          })}
         </div>
       </div>
     </section>

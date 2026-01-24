@@ -3,10 +3,24 @@ import { Metadata } from 'next';
 import { BookOpen } from 'lucide-react';
 import { BlogList } from '@/components/features/BlogList';
 
-export const metadata: Metadata = {
-  title: 'Blog & News',
-  description: 'Latest news, updates and stories from American Family Club',
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const isArabic = locale === 'ar';
+
+  return {
+    title: isArabic ? 'المدونة والأخبار | نادي العائلة الأمريكية' : 'Blog & News | American Family Club',
+    description: isArabic
+      ? 'آخر الأخبار والمقالات من نادي العائلة الأمريكية في حلب. تابع فعالياتنا، عروضنا، ونصائح الترفيه العائلي في سوريا.'
+      : 'Latest news and articles from American Family Club in Aleppo. Follow our events, offers, and family entertainment tips in Syria.',
+    keywords: isArabic
+      ? ['مدونة حلب', 'أخبار نادي حلب', 'مقالات ترفيه سوريا', 'نادي العائلة الأمريكية أخبار']
+      : ['Aleppo blog', 'Aleppo club news', 'Syria entertainment articles', 'American Family Club news'],
+    openGraph: {
+      title: isArabic ? 'المدونة - نادي العائلة الأمريكية' : 'Blog - American Family Club',
+      description: isArabic ? 'آخر الأخبار من حلب' : 'Latest news from Aleppo',
+    },
+  };
+}
 
 export default async function BlogPage() {
   const t = await getTranslations('blog');

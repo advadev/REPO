@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, Phone, Home, MapPin, Menu as MenuIcon, MessageSquare, Facebook, Instagram, Twitter, User, LogOut, LayoutDashboard, ShieldCheck, BookOpen } from 'lucide-react';
+import { Menu, X, Home, MapPin, Menu as MenuIcon, MessageSquare, Instagram, User, LogOut, LayoutDashboard, ShieldCheck, BookOpen, CalendarDays } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -67,6 +67,7 @@ export function Header() {
     { key: 'home', href: '/', icon: Home },
     { key: 'facilities', href: '/facilities', icon: MapPin },
     { key: 'menu', href: '/menu', icon: MenuIcon },
+    { key: 'events', href: '/events', icon: CalendarDays },
     { key: 'blog', href: '/blog', icon: BookOpen },
     { key: 'contact', href: '/contact', icon: MessageSquare },
   ];
@@ -143,7 +144,7 @@ export function Header() {
             {!user ? (
               <>
                 <a
-                  href="https://www.instagram.com/americanfamilyclub/"
+                  href="https://www.instagram.com/american.family.clubbbb/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group relative"
@@ -405,7 +406,7 @@ export function Header() {
                   </div>
                 ) : (
                   <a
-                    href="https://www.instagram.com/americanfamilyclub/"
+                    href="https://www.instagram.com/american.family.clubbbb/"
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setIsMobileMenuOpen(false)}
@@ -434,33 +435,18 @@ export function Header() {
 
                 {/* Social Media Links */}
                 <div className="pt-6">
-                  <p className="text-cream-200 text-sm mb-3 font-medium">Follow Us</p>
-                  <div className="flex gap-4">
-                    <a
-                      href="https://facebook.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-cream-50 hover:text-sage-300 transition-colors"
-                    >
-                      <Facebook className="w-5 h-5" />
-                    </a>
-                    <a
-                      href="https://instagram.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-cream-50 hover:text-sage-300 transition-colors"
-                    >
-                      <Instagram className="w-5 h-5" />
-                    </a>
-                    <a
-                      href="https://twitter.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-cream-50 hover:text-sage-300 transition-colors"
-                    >
-                      <Twitter className="w-5 h-5" />
-                    </a>
-                  </div>
+                  <p className="text-cream-200 text-sm mb-3 font-medium">
+                    {locale === 'ar' ? 'تابعنا' : 'Follow Us'}
+                  </p>
+                  <a
+                    href="https://www.instagram.com/american.family.clubbbb/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 rounded-xl text-white font-medium hover:opacity-90 transition-opacity"
+                  >
+                    <Instagram className="w-5 h-5" />
+                    @american.family.clubbbb
+                  </a>
                 </div>
               </div>
             </motion.nav>

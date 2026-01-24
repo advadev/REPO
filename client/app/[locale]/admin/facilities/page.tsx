@@ -34,7 +34,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { getImageUrl } from '@/lib/cloudinary';
 
-const FACILITY_TYPES: FacilityType[] = ['padel', 'cafe', 'restaurant', 'gym', 'pool', 'other'];
+const FACILITY_TYPES: FacilityType[] = ['restaurant', 'cafe', 'padel', 'vip-hall', 'pool', 'gym', 'other'];
 
 function FacilitiesAdminContent() {
   const locale = useLocale();
@@ -79,11 +79,12 @@ function FacilitiesAdminContent() {
   const getTypeLabel = (type: string) => {
     const labels: Record<string, { en: string; ar: string }> = {
       all: { en: 'All', ar: 'الكل' },
-      padel: { en: 'Padel', ar: 'بادل' },
+      padel: { en: 'Padel', ar: 'ملاعب البادل' },
       cafe: { en: 'Café', ar: 'مقهى' },
       restaurant: { en: 'Restaurant', ar: 'مطعم' },
       gym: { en: 'Gym', ar: 'صالة رياضية' },
       pool: { en: 'Pool', ar: 'حمام سباحة' },
+      'vip-hall': { en: 'VIP Hall', ar: 'قاعة VIP' },
       other: { en: 'Other', ar: 'أخرى' },
     };
     return labels[type]?.[locale as 'en' | 'ar'] || type;

@@ -161,6 +161,7 @@
       "restaurant": "Restaurant",
       "gym": "Fitness Center",
       "pool": "Swimming Pool",
+      "vip-hall": "VIP Hall",
       "other": "Other"
     },
     "details": {

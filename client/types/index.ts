@@ -39,6 +39,7 @@ export type FacilityType =
   | 'playground'
   | 'library'
   | 'cinema'
+  | 'vip-hall'
   | 'other';
 
 export interface Facility {

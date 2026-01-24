@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://americanfamilyclub.sy';
+// Remove trailing slash from BASE_URL if present
+const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://americanfamilyclub.com').replace(/\/$/, '');
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const locales = ['en', 'ar'];
@@ -127,27 +128,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     }
 
-    // Fetch menu venues
-    const venuesRes = await fetch(`${apiUrl}/venues?isActive=true`, {
+    // Fetch menu facilities (facilities with menu items)
+    const menuFacilitiesRes = await fetch(`${apiUrl}/facilities?isActive=true&hasMenu=true`, {
       next: { revalidate: 3600 },
     });
 
-    if (venuesRes.ok) {
-      const venuesData = await venuesRes.json();
-      const venues = venuesData.data || [];
+    if (menuFacilitiesRes.ok) {
+      const menuFacilitiesData = await menuFacilitiesRes.json();
+      const menuFacilities = menuFacilitiesData.data || [];
 
-      for (const venue of venues) {
-        if (venue.slug) {
+      for (const facility of menuFacilities) {
+        if (facility.slug) {
           for (const locale of locales) {
             dynamicEntries.push({
-              url: `${BASE_URL}/${locale}/menu/${venue.slug}`,
-              lastModified: new Date(venue.updatedAt || venue.createdAt),
+              url: `${BASE_URL}/${locale}/menu/${facility.slug}`,
+              lastModified: new Date(facility.updatedAt || facility.createdAt),
               changeFrequency: 'weekly',
               priority: 0.7,
               alternates: {
                 languages: {
-                  en: `${BASE_URL}/en/menu/${venue.slug}`,
-                  ar: `${BASE_URL}/ar/menu/${venue.slug}`,
+                  en: `${BASE_URL}/en/menu/${facility.slug}`,
+                  ar: `${BASE_URL}/ar/menu/${facility.slug}`,
                 },
               },
             });

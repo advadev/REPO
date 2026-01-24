@@ -3,10 +3,24 @@ import { EventsDisplay } from '@/components/features/EventsDisplay';
 import { Metadata } from 'next';
 import { Calendar, Sparkles } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: 'Events',
-  description: 'Discover upcoming events and activities at American Family Club',
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const isArabic = locale === 'ar';
+
+  return {
+    title: isArabic ? 'الفعاليات | حفلات وأنشطة في حلب' : 'Events | Parties & Activities in Aleppo',
+    description: isArabic
+      ? 'اكتشف فعاليات نادي العائلة الأمريكية في حلب. حفلات عائلية، أنشطة رياضية، مناسبات خاصة، وأمسيات ترفيهية. أفضل فعاليات في سوريا.'
+      : 'Discover American Family Club events in Aleppo. Family parties, sports activities, private occasions, and entertainment nights. Best events in Syria.',
+    keywords: isArabic
+      ? ['فعاليات حلب', 'حفلات حلب', 'أنشطة عائلية سوريا', 'مناسبات حلب', 'ترفيه حلب']
+      : ['Aleppo events', 'Aleppo parties', 'family activities Syria', 'Aleppo occasions', 'entertainment Aleppo'],
+    openGraph: {
+      title: isArabic ? 'فعاليات نادي العائلة الأمريكية - حلب' : 'American Family Club Events - Aleppo',
+      description: isArabic ? 'فعاليات وأنشطة عائلية في حلب' : 'Family events and activities in Aleppo',
+    },
+  };
+}
 
 export default async function EventsPage() {
   const t = await getTranslations('events');

@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ImageLightbox } from '@/components/ui/ImageLightbox';
 import Image from 'next/image';
-import { Clock, Instagram, Send, X, MapPin, Sparkles, Expand } from 'lucide-react';
+import { Clock, Instagram, Send, X, Sparkles, Expand, Images } from 'lucide-react';
 import { Facility } from '@/types';
 import { useTranslations } from 'next-intl';
 import { getImageUrl } from '@/lib/cloudinary';
@@ -25,10 +25,20 @@ export function FacilityModal({
   onClose,
 }: FacilityModalProps) {
   const t = useTranslations('facilities.details');
+  const tTypes = useTranslations('facilities.types');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   if (!facility) return null;
+
+  // Get translated facility type
+  const getTypeLabel = () => {
+    try {
+      return tTypes(facility.type);
+    } catch {
+      return facility.type;
+    }
+  };
 
   const handleImageClick = (index: number) => {
     setCurrentImageIndex(index);
@@ -71,8 +81,8 @@ export function FacilityModal({
 
         {/* Facility Type Badge */}
         <div className="absolute top-6 left-6">
-          <Badge className="text-base px-4 py-2 bg-white/95 backdrop-blur-sm shadow-xl capitalize font-bold">
-            {facility.type}
+          <Badge className="text-base px-4 py-2 bg-white/95 backdrop-blur-sm shadow-xl font-bold">
+            {getTypeLabel()}
           </Badge>
         </div>
 
@@ -195,7 +205,7 @@ export function FacilityModal({
         {facility.images && facility.images.length > 1 && (
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <MapPin className="w-5 h-5 text-sage-600" />
+              <Images className="w-5 h-5 text-sage-600" />
               <h3 className="text-sm font-bold text-sage-600 uppercase tracking-wider">
                 {locale === 'ar' ? 'معرض الصور' : 'Image Gallery'}
               </h3>
@@ -238,7 +248,7 @@ export function FacilityModal({
         )}
 
         {/* Amenities */}
-        {facility.amenities && facility.amenities[locale as 'en' | 'ar'] && (
+        {facility.amenities && facility.amenities[locale as 'en' | 'ar']?.length > 0 && (
           <div>
             <div className="flex items-center gap-2 mb-4">
               <Sparkles className="w-5 h-5 text-sage-600" />
@@ -247,7 +257,7 @@ export function FacilityModal({
               </h3>
             </div>
             <div className="flex flex-wrap gap-3">
-              {facility.amenities?.[locale as 'en' | 'ar']?.map((amenity: string, i: number) => (
+              {facility.amenities[locale as 'en' | 'ar'].map((amenity: string, i: number) => (
                 <span
                   key={i}
                   className="inline-flex items-center px-4 py-2 bg-sage-50 border border-sage-200 text-forest-700 text-sm font-medium rounded-xl hover:bg-sage-100 transition-colors"
@@ -260,9 +270,9 @@ export function FacilityModal({
         )}
 
         {/* CTA - Instagram Booking */}
-        <div className="space-y-4 pt-4 border-t border-gray-200">
+        <div className="space-y-4 pt-6 border-t border-gray-200">
           <a
-            href="https://www.instagram.com/americanfamilyclub/"
+            href="https://www.instagram.com/american.family.clubbbb/"
             target="_blank"
             rel="noopener noreferrer"
             className="block group"
@@ -289,22 +299,11 @@ export function FacilityModal({
             </Button>
           </a>
 
-          <p className="text-center text-sm text-gray-600">
+          <p className="text-center text-sm text-gray-500">
             {locale === 'ar'
               ? 'سنرد على رسالتك في أقرب وقت ممكن'
               : "We'll respond to your message as soon as possible"}
           </p>
-        </div>
-
-        {/* Bottom Close Button */}
-        <div className="pt-6 border-t border-gray-200">
-          <button
-            onClick={onClose}
-            className="w-full px-6 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 group"
-          >
-            <X className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
-            {locale === 'ar' ? 'إغلاق' : 'Close'}
-          </button>
         </div>
       </ModalContent>
 

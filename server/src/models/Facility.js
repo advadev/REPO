@@ -5,7 +5,7 @@ const FacilitySchema = new mongoose.Schema(
     type: {
       type: String,
       required: [true, 'Facility type is required'],
-      enum: ['padel', 'restaurant', 'cafe', 'pool', 'gym', 'other'],
+      enum: ['padel', 'restaurant', 'cafe', 'pool', 'gym', 'vip-hall', 'other'],
     },
     name: {
       en: {

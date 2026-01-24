@@ -3,10 +3,26 @@ import { FacilitiesGrid } from '@/components/features/FacilitiesGrid';
 import { Metadata } from 'next';
 import { Sparkles } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: 'Our Facilities | American Family Club',
-  description: 'Explore our world-class facilities including padel courts, swimming pool, gym, café, and restaurant.',
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const isArabic = locale === 'ar';
+
+  return {
+    title: isArabic ? 'المرافق | ملاعب بادل، مطاعم، مقاهي في حلب' : 'Facilities | Padel Courts, Restaurants, Cafes in Aleppo',
+    description: isArabic
+      ? 'اكتشف مرافق نادي العائلة الأمريكية في حلب: ملاعب بادل احترافية، مطاعم فاخرة، مقاهي راقية، قاعات VIP. أفضل مرافق ترفيهية في سوريا.'
+      : 'Discover American Family Club facilities in Aleppo: professional padel courts, fine dining restaurants, premium cafes, VIP halls. Best entertainment facilities in Syria.',
+    keywords: isArabic
+      ? ['ملاعب بادل حلب', 'مطعم حلب', 'مقهى حلب', 'قاعة VIP حلب', 'مرافق ترفيهية سوريا']
+      : ['padel courts Aleppo', 'restaurant Aleppo', 'cafe Aleppo', 'VIP hall Aleppo', 'entertainment facilities Syria'],
+    openGraph: {
+      title: isArabic ? 'مرافق نادي العائلة الأمريكية - حلب' : 'American Family Club Facilities - Aleppo',
+      description: isArabic
+        ? 'ملاعب بادل، مطاعم، مقاهي، قاعات VIP في حلب'
+        : 'Padel courts, restaurants, cafes, VIP halls in Aleppo',
+    },
+  };
+}
 
 export default async function FacilitiesPage() {
   const t = await getTranslations('facilities');

@@ -6,10 +6,24 @@ import { SocialLinks } from '@/components/features/SocialLinks';
 import { Metadata } from 'next';
 import { MessageCircle, Sparkles } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: 'Contact Us',
-  description: "Get in touch with American Family Club. We'd love to hear from you.",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const isArabic = locale === 'ar';
+
+  return {
+    title: isArabic ? 'اتصل بنا | نادي العائلة الأمريكية حلب' : 'Contact Us | American Family Club Aleppo',
+    description: isArabic
+      ? 'تواصل مع نادي العائلة الأمريكية في حلب. احجز الآن، استفسر عن العضوية، أو تواصل معنا لأي استفسار. موقعنا في حلب، سوريا.'
+      : 'Get in touch with American Family Club in Aleppo. Book now, inquire about membership, or contact us for any questions. Located in Aleppo, Syria.',
+    keywords: isArabic
+      ? ['اتصل بنا حلب', 'حجز نادي حلب', 'عنوان نادي العائلة الأمريكية', 'تواصل معنا سوريا']
+      : ['contact Aleppo', 'book club Aleppo', 'American Family Club address', 'contact us Syria'],
+    openGraph: {
+      title: isArabic ? 'اتصل بنا - نادي العائلة الأمريكية' : 'Contact Us - American Family Club',
+      description: isArabic ? 'تواصل معنا في حلب، سوريا' : 'Get in touch with us in Aleppo, Syria',
+    },
+  };
+}
 
 export default async function ContactPage() {
   const t = await getTranslations('contact');

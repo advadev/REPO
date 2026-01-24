@@ -7,7 +7,7 @@ import { FacilityModal } from './FacilityModal';
 import { useFacilities } from '@/hooks/useFacilities';
 import type { Facility, FacilityType } from '@/types';
 import { motion } from 'framer-motion';
-import { Grid3x3, DollarSign, Coffee, Utensils, Dumbbell, Waves, MoreHorizontal } from 'lucide-react';
+import { Grid3x3, Coffee, Utensils, Trophy, Crown } from 'lucide-react';
 import { FacilitiesGridSkeleton } from '@/components/ui/skeletons';
 
 export function FacilitiesGrid() {
@@ -23,12 +23,10 @@ export function FacilitiesGrid() {
 
   const types = [
     { key: 'all', icon: Grid3x3 },
-    { key: 'padel', icon: DollarSign },
-    { key: 'cafe', icon: Coffee },
     { key: 'restaurant', icon: Utensils },
-    { key: 'gym', icon: Dumbbell },
-    { key: 'pool', icon: Waves },
-    { key: 'other', icon: MoreHorizontal },
+    { key: 'cafe', icon: Coffee },
+    { key: 'padel', icon: Trophy },
+    { key: 'vip-hall', icon: Crown },
   ];
 
   if (isLoading) {

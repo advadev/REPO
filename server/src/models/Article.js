@@ -72,6 +72,11 @@ articleSchema.index({ status: 1, publishedAt: -1 });
 
 // Auto-generate slug from title
 articleSchema.pre('validate', function(next) {
+  // Initialize slug object if it doesn't exist
+  if (!this.slug) {
+    this.slug = { en: '', ar: '' };
+  }
+
   if (this.isModified('title.en') && !this.slug.en) {
     this.slug.en = this.title.en
       .toLowerCase()

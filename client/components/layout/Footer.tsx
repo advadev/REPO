@@ -6,11 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
-  Facebook,
   Instagram,
-  Twitter,
-  Linkedin,
-  Youtube,
   Mail,
   Phone,
   MapPin,
@@ -43,34 +39,10 @@ export function Footer() {
 
   const socialLinks = [
     {
-      name: 'Facebook',
-      icon: Facebook,
-      href: 'https://facebook.com/americanfamilyclub',
-      color: 'hover:bg-blue-600',
-    },
-    {
       name: 'Instagram',
       icon: Instagram,
-      href: 'https://instagram.com/americanfamilyclub',
-      color: 'hover:bg-pink-600',
-    },
-    {
-      name: 'Twitter',
-      icon: Twitter,
-      href: 'https://twitter.com/afc_aleppo',
-      color: 'hover:bg-sky-500',
-    },
-    {
-      name: 'LinkedIn',
-      icon: Linkedin,
-      href: 'https://linkedin.com/company/american-family-club',
-      color: 'hover:bg-blue-700',
-    },
-    {
-      name: 'YouTube',
-      icon: Youtube,
-      href: 'https://youtube.com/@americanfamilyclub',
-      color: 'hover:bg-red-600',
+      href: 'https://www.instagram.com/american.family.clubbbb/',
+      color: 'hover:bg-gradient-to-br hover:from-purple-600 hover:via-pink-600 hover:to-orange-500',
     },
   ];
 
@@ -278,17 +250,19 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-white/10">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-cream-400">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-cream-400">
             <p>© {currentYear} {t('copyright')}</p>
-            <div className="flex items-center gap-6">
-              <Link href={`/${locale}/privacy`} className="hover:text-sage-300 transition-colors">
-                {t('privacy')}
-              </Link>
-              <Link href={`/${locale}/terms`} className="hover:text-sage-300 transition-colors">
-                {t('terms')}
-              </Link>
-            </div>
-            <p className="text-center">{t('builtWith')}</p>
+            <p className="text-center">
+              {locale === 'ar' ? 'صنع بواسطة' : 'Created by'}{' '}
+              <a
+                href="https://waelalhamad.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sage-300 hover:text-sage-200 font-medium transition-colors"
+              >
+                Wael Alhamad
+              </a>
+            </p>
           </div>
         </div>
       </div>
