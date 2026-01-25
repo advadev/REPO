@@ -82,8 +82,9 @@ const getMenuItemsByFacility = asyncHandler(async (req, res, next) => {
     );
   }
 
-  const items = await MenuItem.find({ facility: facility._id, isAvailable: true })
-    .sort({ order: 1 })
+  // Get all menu items for this facility (frontend handles displaying unavailable items)
+  const items = await MenuItem.find({ facility: facility._id })
+    .sort({ order: 1, createdAt: -1 })
     .lean();
 
   res.status(200).json({

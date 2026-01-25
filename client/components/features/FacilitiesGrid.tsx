@@ -9,6 +9,7 @@ import type { Facility, FacilityType } from '@/types';
 import { motion } from 'framer-motion';
 import { Grid3x3, Coffee, Utensils, Trophy, Crown } from 'lucide-react';
 import { FacilitiesGridSkeleton } from '@/components/ui/skeletons';
+import { cn } from '@/lib/utils';
 
 export function FacilitiesGrid() {
   const [selectedType, setSelectedType] = useState<string>('all');
@@ -47,39 +48,74 @@ export function FacilitiesGrid() {
 
   return (
     <>
+      {/* Filter Tabs - Mobile optimized horizontal scroll */}
+      <div className="relative mb-10 md:mb-16">
+        {/* Mobile: Horizontal scrollable pills */}
+        <div className="md:hidden">
+          <div className="flex gap-2 overflow-x-auto pb-3 px-1 scrollbar-hide snap-x snap-mandatory">
+            {types.map((type) => {
+              const Icon = type.icon;
+              const isActive = selectedType === type.key;
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-3 justify-center mb-16">
-        {types.map((type) => {
-          const Icon = type.icon;
-          const isActive = selectedType === type.key;
+              return (
+                <button
+                  key={type.key}
+                  onClick={() => setSelectedType(type.key)}
+                  className={cn(
+                    'flex-shrink-0 snap-start flex items-center gap-2 px-4 py-2.5 rounded-full font-medium text-sm transition-all duration-300',
+                    isActive
+                      ? 'bg-gradient-to-r from-forest-700 to-forest-600 text-white shadow-lg'
+                      : 'bg-white text-forest-700 shadow-sm border border-forest-100 active:scale-95'
+                  )}
+                >
+                  <Icon className={cn(
+                    'w-4 h-4',
+                    isActive ? 'text-sage-300' : 'text-forest-500'
+                  )} />
+                  <span>{type.key === 'all' ? t('filterAll') : t(`types.${type.key}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+          {/* Fade edges indicator */}
+          <div className="absolute right-0 top-0 bottom-3 w-8 bg-gradient-to-l from-cream-50 to-transparent pointer-events-none" />
+        </div>
 
-          return (
-            <motion.button
-              key={type.key}
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => setSelectedType(type.key)}
-              className={`group relative px-6 py-3.5 rounded-2xl font-semibold transition-all duration-300 ${
-                isActive
-                  ? 'bg-gradient-to-r from-forest-700 to-forest-600 text-cream-50 shadow-xl shadow-forest-500/30'
-                  : 'bg-white text-forest-700 hover:bg-forest-50 shadow-md hover:shadow-lg border border-forest-100'
-              }`}
-            >
-              {/* Glow effect on active */}
-              {isActive && (
-                <div className="absolute inset-0 bg-gradient-to-r from-sage-400 to-forest-400 rounded-2xl opacity-20 blur-xl" />
-              )}
+        {/* Desktop: Centered flex wrap */}
+        <div className="hidden md:flex flex-wrap gap-3 justify-center">
+          {types.map((type) => {
+            const Icon = type.icon;
+            const isActive = selectedType === type.key;
 
-              <span className="relative flex items-center gap-2">
-                <Icon className={`w-5 h-5 transition-transform group-hover:scale-110 ${
-                  isActive ? 'text-sage-300' : 'text-forest-600'
-                }`} />
-                {type.key === 'all' ? t('filterAll') : t(`types.${type.key}`)}
-              </span>
-            </motion.button>
-          );
-        })}
+            return (
+              <motion.button
+                key={type.key}
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setSelectedType(type.key)}
+                className={cn(
+                  'group relative px-6 py-3.5 rounded-2xl font-semibold transition-all duration-300',
+                  isActive
+                    ? 'bg-gradient-to-r from-forest-700 to-forest-600 text-cream-50 shadow-xl shadow-forest-500/30'
+                    : 'bg-white text-forest-700 hover:bg-forest-50 shadow-md hover:shadow-lg border border-forest-100'
+                )}
+              >
+                {/* Glow effect on active */}
+                {isActive && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-sage-400 to-forest-400 rounded-2xl opacity-20 blur-xl" />
+                )}
+
+                <span className="relative flex items-center gap-2">
+                  <Icon className={cn(
+                    'w-5 h-5 transition-transform group-hover:scale-110',
+                    isActive ? 'text-sage-300' : 'text-forest-600'
+                  )} />
+                  {type.key === 'all' ? t('filterAll') : t(`types.${type.key}`)}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Grid */}

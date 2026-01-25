@@ -53,7 +53,10 @@ export default function FacilityMenuPage() {
     );
   }
 
-  if (error || !data) {
+  const facility = data?.facility;
+  const menuItems = data?.data ?? [];
+
+  if (error || !data || !facility) {
     return (
       <main className="min-h-screen bg-cream-50 flex items-center justify-center px-4">
         <div className="text-center p-6 sm:p-12">
@@ -77,8 +80,6 @@ export default function FacilityMenuPage() {
       </main>
     );
   }
-
-  const { facility, data: menuItems } = data;
 
   return (
     <main className="min-h-screen bg-cream-50">

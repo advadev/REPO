@@ -13,6 +13,7 @@ export const facilityService = {
   async getAll(params?: {
     type?: FacilityType;
     search?: string;
+    isActive?: boolean | 'all';
   }): Promise<Facility[]> {
     const queryParams: Record<string, string> = {};
 
@@ -21,6 +22,12 @@ export const facilityService = {
     }
     if (params?.search) {
       queryParams.search = params.search;
+    }
+    // For admin, pass isActive=all to get all facilities
+    if (params?.isActive === 'all') {
+      queryParams.isActive = 'all';
+    } else if (params?.isActive !== undefined) {
+      queryParams.isActive = String(params.isActive);
     }
 
     return api.get<Facility[]>('/facilities', queryParams);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, use, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
   Plus,
@@ -11,10 +11,9 @@ import {
   DollarSign,
   Eye,
   EyeOff,
-  Leaf,
-  Wheat,
   Store,
   Coffee,
+  X,
 } from 'lucide-react';
 import {
   useMenuItems,
@@ -26,7 +25,8 @@ import { useFacilities } from '@/hooks/useFacilities';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ImageUpload } from '@/components/ui/ImageUpload';
 import { AdminLayout, AdminPageWrapper, AdminStatCard, AdminCard } from '@/components/admin';
-import type { MenuItem, MenuItemFormData, Facility } from '@/types';
+import { ProtectedRoute } from '@/components/auth';
+import type { MenuItem, MenuItemFormData } from '@/types';
 import { toast } from 'sonner';
 import Image from 'next/image';
 import { getImageUrl } from '@/lib/cloudinary';
@@ -88,6 +88,29 @@ function ItemFormModal({ isOpen, onClose, item, facilityId, locale, onSuccess }:
     }
   }, [item, facilityId]);
 
+  // Handle escape key to close modal
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isOpen, onClose]);
+
+  // Prevent body scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -106,61 +129,67 @@ function ItemFormModal({ isOpen, onClose, item, facilityId, locale, onSuccess }:
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
-      />
-      <div className="fixed inset-0 flex items-center justify-center z-50 px-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="glass-dark rounded-3xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto"
-        >
-          <div className="p-6 border-b border-cream-200/10">
-            <h3 className="font-display text-2xl font-bold text-cream-50">
-              {item
-                ? locale === 'ar'
-                  ? 'تعديل الصنف'
-                  : 'Edit Menu Item'
-                : locale === 'ar'
-                ? 'إضافة صنف جديد'
-                : 'Add New Menu Item'}
-            </h3>
-          </div>
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+          />
+          <div className="fixed inset-0 flex items-center justify-center z-50 px-4 py-8">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="glass-dark rounded-3xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col border border-cream-200/20"
+            >
+              <div className="flex items-center justify-between p-6 border-b border-cream-200/20">
+                <h3 className="font-display text-2xl font-bold text-cream-50">
+                  {item
+                    ? locale === 'ar'
+                      ? 'تعديل الصنف'
+                      : 'Edit Menu Item'
+                    : locale === 'ar'
+                    ? 'إضافة صنف جديد'
+                    : 'Add New Menu Item'}
+                </h3>
+                <button
+                  onClick={onClose}
+                  className="p-2 hover:bg-forest-700/50 rounded-full transition-colors"
+                >
+                  <X className="w-5 h-5 text-cream-200" />
+                </button>
+              </div>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
             {/* Names */}
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-cream-50 mb-2">
-                  {locale === 'ar' ? 'الاسم (إنجليزي)' : 'Name (English)'}
+                  {locale === 'ar' ? 'الاسم (إنجليزي)' : 'Name (English)'} *
                 </label>
                 <input
                   type="text"
                   value={formData.name.en}
                   onChange={(e) => setFormData({ ...formData, name: { ...formData.name, en: e.target.value } })}
-                  className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors"
+                  className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none focus:ring-2 focus:ring-sage-400 transition-colors"
                   required
                 />
               </div>
               <div>
                 <label className="block text-sm font-semibold text-cream-50 mb-2">
-                  {locale === 'ar' ? 'الاسم (عربي)' : 'Name (Arabic)'}
+                  {locale === 'ar' ? 'الاسم (عربي)' : 'Name (Arabic)'} *
                 </label>
                 <input
                   type="text"
                   value={formData.name.ar}
                   onChange={(e) => setFormData({ ...formData, name: { ...formData.name, ar: e.target.value } })}
                   dir="rtl"
-                  className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors"
+                  className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none focus:ring-2 focus:ring-sage-400 transition-colors"
                   required
                 />
               </div>
@@ -173,10 +202,16 @@ function ItemFormModal({ isOpen, onClose, item, facilityId, locale, onSuccess }:
                   {locale === 'ar' ? 'الوصف (إنجليزي)' : 'Description (English)'}
                 </label>
                 <textarea
-                  value={formData.description?.en || ''}
-                  onChange={(e) => setFormData({ ...formData, description: { ...formData.description!, en: e.target.value } })}
+                  value={formData.description?.en ?? ''}
+                  onChange={(e) => setFormData({
+                    ...formData,
+                    description: {
+                      en: e.target.value,
+                      ar: formData.description?.ar ?? ''
+                    }
+                  })}
                   rows={3}
-                  className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors resize-none"
+                  className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none focus:ring-2 focus:ring-sage-400 transition-colors resize-none"
                 />
               </div>
               <div>
@@ -184,11 +219,17 @@ function ItemFormModal({ isOpen, onClose, item, facilityId, locale, onSuccess }:
                   {locale === 'ar' ? 'الوصف (عربي)' : 'Description (Arabic)'}
                 </label>
                 <textarea
-                  value={formData.description?.ar || ''}
-                  onChange={(e) => setFormData({ ...formData, description: { ...formData.description!, ar: e.target.value } })}
+                  value={formData.description?.ar ?? ''}
+                  onChange={(e) => setFormData({
+                    ...formData,
+                    description: {
+                      en: formData.description?.en ?? '',
+                      ar: e.target.value
+                    }
+                  })}
                   dir="rtl"
                   rows={3}
-                  className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none transition-colors resize-none"
+                  className="w-full px-4 py-3 rounded-2xl bg-forest-800/50 border border-cream-200/20 text-cream-50 placeholder:text-cream-200/40 focus:border-sage-500/50 focus:outline-none focus:ring-2 focus:ring-sage-400 transition-colors resize-none"
                 />
               </div>
             </div>
@@ -246,77 +287,22 @@ function ItemFormModal({ isOpen, onClose, item, facilityId, locale, onSuccess }:
               />
             </div>
 
-            {/* Dietary Flags */}
-            <div className="space-y-3">
-              <p className="text-sm font-semibold text-cream-50">
-                {locale === 'ar' ? 'الخصائص الغذائية' : 'Dietary Properties'}
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.dietaryInfo?.includes('vegetarian') || false}
-                    onChange={(e) => {
-                      const current = formData.dietaryInfo || [];
-                      const updated: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[] = e.target.checked
-                        ? [...current, 'vegetarian']
-                        : current.filter((d) => d !== 'vegetarian') as ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
-                      setFormData({ ...formData, dietaryInfo: updated });
-                    }}
-                    className="w-5 h-5 rounded border-cream-200/20 bg-forest-800/50 text-sage-600 focus:ring-sage-500"
-                  />
-                  <span className="text-cream-50">{locale === 'ar' ? 'نباتي' : 'Vegetarian'}</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.dietaryInfo?.includes('vegan') || false}
-                    onChange={(e) => {
-                      const current = formData.dietaryInfo || [];
-                      const updated: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[] = e.target.checked
-                        ? [...current, 'vegan']
-                        : current.filter((d) => d !== 'vegan') as ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
-                      setFormData({ ...formData, dietaryInfo: updated });
-                    }}
-                    className="w-5 h-5 rounded border-cream-200/20 bg-forest-800/50 text-sage-600 focus:ring-sage-500"
-                  />
-                  <span className="text-cream-50">{locale === 'ar' ? 'نباتي صرف' : 'Vegan'}</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.dietaryInfo?.includes('gluten-free') || false}
-                    onChange={(e) => {
-                      const current = formData.dietaryInfo || [];
-                      const updated: ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[] = e.target.checked
-                        ? [...current, 'gluten-free']
-                        : current.filter((d) => d !== 'gluten-free') as ('vegetarian' | 'vegan' | 'gluten-free' | 'halal')[];
-                      setFormData({ ...formData, dietaryInfo: updated });
-                    }}
-                    className="w-5 h-5 rounded border-cream-200/20 bg-forest-800/50 text-sage-600 focus:ring-sage-500"
-                  />
-                  <span className="text-cream-50">{locale === 'ar' ? 'خالي من الجلوتين' : 'Gluten Free'}</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.isAvailable}
-                    onChange={(e) => setFormData({ ...formData, isAvailable: e.target.checked })}
-                    className="w-5 h-5 rounded border-cream-200/20 bg-forest-800/50 text-sage-600 focus:ring-sage-500"
-                  />
-                  <span className="text-cream-50 font-semibold">{locale === 'ar' ? 'متاح' : 'Available'}</span>
-                </label>
-              </div>
+            {/* Availability Toggle */}
+            <div className="flex items-center gap-3 p-4 bg-forest-800/30 rounded-2xl border border-cream-200/10">
+              <input
+                type="checkbox"
+                id="isAvailable"
+                checked={formData.isAvailable}
+                onChange={(e) => setFormData({ ...formData, isAvailable: e.target.checked })}
+                className="w-5 h-5 rounded border-cream-200/20 bg-forest-800/50 text-sage-600 focus:ring-sage-500"
+              />
+              <label htmlFor="isAvailable" className="text-cream-50 font-semibold cursor-pointer">
+                {locale === 'ar' ? 'متاح للطلب' : 'Available for Order'}
+              </label>
             </div>
 
-            <div className="flex items-center gap-3 pt-4">
-              <button
-                type="submit"
-                disabled={createMutation.isPending || updateMutation.isPending}
-                className="flex-1 px-6 py-3 rounded-2xl bg-gradient-to-r from-sage-600 to-sage-500 text-white font-semibold hover:shadow-lg hover:shadow-sage-500/20 transition-all disabled:opacity-50"
-              >
-                {item ? (locale === 'ar' ? 'حفظ التغييرات' : 'Save Changes') : (locale === 'ar' ? 'إضافة صنف' : 'Add Item')}
-              </button>
+            {/* Form Actions */}
+            <div className="flex items-center gap-3 pt-4 border-t border-cream-200/10">
               <button
                 type="button"
                 onClick={onClose}
@@ -324,16 +310,33 @@ function ItemFormModal({ isOpen, onClose, item, facilityId, locale, onSuccess }:
               >
                 {locale === 'ar' ? 'إلغاء' : 'Cancel'}
               </button>
+              <button
+                type="submit"
+                disabled={createMutation.isPending || updateMutation.isPending}
+                className="flex-1 px-6 py-3 rounded-2xl bg-gradient-to-r from-sage-600 to-sage-500 text-white font-semibold hover:shadow-lg hover:shadow-sage-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {(createMutation.isPending || updateMutation.isPending) ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    {locale === 'ar' ? 'جاري الحفظ...' : 'Saving...'}
+                  </span>
+                ) : item ? (
+                  locale === 'ar' ? 'حفظ التغييرات' : 'Save Changes'
+                ) : (
+                  locale === 'ar' ? 'إضافة صنف' : 'Add Item'
+                )}
+              </button>
             </div>
           </form>
-        </motion.div>
-      </div>
-    </>
+            </motion.div>
+          </div>
+        </>
+      )}
+    </AnimatePresence>
   );
 }
 
-export default function MenusPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = use(params);
+function MenusPageContent({ locale }: { locale: string }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFacility, setSelectedFacility] = useState<string>('');
 
@@ -341,8 +344,8 @@ export default function MenusPage({ params }: { params: Promise<{ locale: string
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [deleteItemConfirm, setDeleteItemConfirm] = useState<MenuItem | null>(null);
 
-  // Get facilities (filtered to restaurant/cafe)
-  const { data: allFacilities = [], isLoading: facilitiesLoading } = useFacilities();
+  // Get facilities (filtered to restaurant/cafe) - admin sees all including inactive
+  const { data: allFacilities = [], isLoading: facilitiesLoading } = useFacilities(undefined, undefined, 'all');
   const menuFacilities = useMemo(() => {
     return allFacilities.filter((f) => ['restaurant', 'cafe'].includes(f.type));
   }, [allFacilities]);
@@ -607,28 +610,6 @@ export default function MenusPage({ params }: { params: Promise<{ locale: string
                       </div>
                     </div>
 
-                    {/* Dietary Badges */}
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                      {item.dietaryInfo?.includes('vegetarian') && (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500/20 text-green-400 border border-green-500/30 rounded-lg text-xs">
-                          <Leaf className="w-3 h-3" />
-                          {locale === 'ar' ? 'نباتي' : 'Veg'}
-                        </span>
-                      )}
-                      {item.dietaryInfo?.includes('vegan') && (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-lg text-xs">
-                          <Leaf className="w-3 h-3" />
-                          {locale === 'ar' ? 'نباتي صرف' : 'Vegan'}
-                        </span>
-                      )}
-                      {item.dietaryInfo?.includes('gluten-free') && (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-lg text-xs">
-                          <Wheat className="w-3 h-3" />
-                          {locale === 'ar' ? 'خالي من الجلوتين' : 'GF'}
-                        </span>
-                      )}
-                    </div>
-
                     <div className="flex items-center gap-2 pt-4 border-t border-cream-200/10">
                       <button
                         onClick={() => handleEditItem(item)}
@@ -681,5 +662,15 @@ export default function MenusPage({ params }: { params: Promise<{ locale: string
         />
       </AdminPageWrapper>
     </AdminLayout>
+  );
+}
+
+export default function MenusPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = use(params);
+
+  return (
+    <ProtectedRoute requiredRole="admin">
+      <MenusPageContent locale={locale} />
+    </ProtectedRoute>
   );
 }

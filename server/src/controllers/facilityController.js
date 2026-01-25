@@ -3,9 +3,9 @@ const ErrorResponse = require('../utils/ErrorResponse');
 const { Facility } = require('../models');
 
 /**
- * @desc    Get all facilities (with pagination)
+ * @desc    Get all facilities (with pagination and filtering)
  * @route   GET /api/v1/facilities
- * @query   page, limit
+ * @query   page, limit, type, search, isActive
  * @access  Public
  */
 const getFacilities = asyncHandler(async (req, res, next) => {
@@ -13,13 +13,42 @@ const getFacilities = asyncHandler(async (req, res, next) => {
   const limit = parseInt(req.query.limit) || 20;
   const skip = (page - 1) * limit;
 
+  // Build filter object
+  const filter = {};
+
+  // Filter by type
+  if (req.query.type) {
+    filter.type = req.query.type;
+  }
+
+  // Filter by active status (default to active for public)
+  if (req.query.isActive === 'all') {
+    // Admin wants all facilities - don't filter by isActive
+  } else if (req.query.isActive !== undefined) {
+    filter.isActive = req.query.isActive === 'true';
+  } else {
+    // For public requests, only show active facilities
+    filter.isActive = true;
+  }
+
+  // Search by name (both en and ar)
+  if (req.query.search) {
+    const searchRegex = new RegExp(req.query.search, 'i');
+    filter.$or = [
+      { 'name.en': searchRegex },
+      { 'name.ar': searchRegex },
+      { 'description.en': searchRegex },
+      { 'description.ar': searchRegex },
+    ];
+  }
+
   const [facilities, total] = await Promise.all([
-    Facility.find()
+    Facility.find(filter)
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
-      .lean(),  // Returns plain JS objects (5x less memory)
-    Facility.countDocuments()
+      .lean(),
+    Facility.countDocuments(filter)
   ]);
 
   res.status(200).json({

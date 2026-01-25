@@ -2,10 +2,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { facilityService } from '@/lib/services';
 import type { Facility, FacilityFormData, FacilityType } from '@/types';
 
-export function useFacilities(type?: FacilityType, search?: string) {
+export function useFacilities(type?: FacilityType, search?: string, isActive?: boolean | 'all') {
   return useQuery({
-    queryKey: ['facilities', type, search],
-    queryFn: () => facilityService.getAll({ type, search }),
+    queryKey: ['facilities', type, search, isActive],
+    queryFn: () => facilityService.getAll({ type, search, isActive }),
   });
 }
 

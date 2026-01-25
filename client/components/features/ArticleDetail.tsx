@@ -143,10 +143,12 @@ export function ArticleDetail({ slug, locale }: Props) {
               )}
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <User className="w-4 h-4" />
-            <span>{article.author.name}</span>
-          </div>
+          {article.author?.name && (
+            <div className="flex items-center gap-2">
+              <User className="w-4 h-4" />
+              <span>{article.author.name}</span>
+            </div>
+          )}
         </div>
 
         {/* Title */}
@@ -181,19 +183,21 @@ export function ArticleDetail({ slug, locale }: Props) {
         <div className="my-12 border-t border-gray-200" />
 
         {/* Author Card */}
-        <div className="bg-sage-50 rounded-2xl p-8">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-forest-900 flex items-center justify-center text-white text-2xl font-bold">
-              {article.author.name.charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <h3 className="font-bold text-lg text-forest-900 mb-1">{article.author.name}</h3>
-              <p className="text-gray-600">
-                {currentLocale === 'en' ? 'Article Author' : 'كاتب المقال'}
-              </p>
+        {article.author?.name && (
+          <div className="bg-sage-50 rounded-2xl p-8">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-full bg-forest-900 flex items-center justify-center text-white text-2xl font-bold">
+                {article.author.name.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <h3 className="font-bold text-lg text-forest-900 mb-1">{article.author.name}</h3>
+                <p className="text-gray-600">
+                  {currentLocale === 'en' ? 'Article Author' : 'كاتب المقال'}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </motion.article>
   );
